@@ -289,3 +289,6 @@ a.add[aria-disabled="true"]{opacity:.5;cursor:default}
 .sizes .chip.soldout{background:transparent;color:var(--ink-3);border-style:dashed;text-decoration:line-through}
 .sizes .chip.soldout small{font-size:9px;text-decoration:none}
 .sizes .chip small{font-size:9px;color:#b8423a;font-weight:600}
+.sizes button small{display:block;font-size:9px;color:#b8423a;font-weight:600;line-height:1}
+.sizes button{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.pick{list-style:none;display:grid;gap:6px;margin-top:10px;font-size:16px}

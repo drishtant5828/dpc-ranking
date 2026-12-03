@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="shop.css?v=12">
+<link rel="stylesheet" href="shop.css?v=15">
 </head>
 <body>
 <header>
@@ -37,7 +37,7 @@
   </div>
 </div>
 
-<script src="shop.js?v=6"></script>
+<script src="shop.js?v=8"></script>
 <script>
 const $ = id => document.getElementById(id);
 const main = $('main');
@@ -70,7 +70,7 @@ function renderCheckout() {
   }
   main.innerHTML = `<div class="co">
   <form id="form" novalidate>
-    <p class="steps-bar"><span>Bag</span>›<b>Details</b>›<span>Payment</span>›<span>Done</span></p>
+    <p class="steps-bar"><span>Bag</span>›<b>Details</b>›<span>Payment</span></p>
     <h1 class="serif">Checkout</h1>
 
     <section class="block"><h2><i>1</i>Contact</h2>
@@ -96,12 +96,6 @@ function renderCheckout() {
       </div>
     </section>
 
-    <section class="block"><h2><i>3</i>Payment</h2>
-      <label class="opt"><input type="radio" name="pay" value="UPI" checked><span class="ot"><b>UPI</b><small>GPay, PhonePe, Paytm or any UPI app</small></span></label>
-      <label class="opt"><input type="radio" name="pay" value="Card"><span class="ot"><b>Debit or credit card</b><small>Visa, Mastercard, RuPay</small></span></label>
-      <label class="opt"><input type="radio" name="pay" value="Netbanking"><span class="ot"><b>Netbanking</b><small>All major banks</small></span></label>
-      
-    </section>
   </form>
 
   <div>
@@ -109,7 +103,7 @@ function renderCheckout() {
     <div class="pay">
       <button class="btn-dark" id="payBtn" form="form"></button>
       <p class="msg" id="payMsg" role="alert" style="text-align:center"></p>
-      <p class="secure"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Secure payment by Razorpay · Prices include GST</p>
+      <p class="secure"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Next: pay on Razorpay's secure page · Prices include GST</p>
     </div>
   </div>
   </div>`;
@@ -120,7 +114,7 @@ function renderCheckout() {
   const refresh = () => {
     const t = totals(method());
     $('sumBox').innerHTML = summaryHTML(lines, t, true);
-    $('payBtn').textContent = 'Pay ' + rupees(t.total);
+    $('payBtn').textContent = 'Continue to payment · ' + rupees(t.total);
     addr.hidden = method() !== 'courier';
     const pin = $('pin').value.trim();
     $('eta').textContent = /^[1-9]\d{5}$/.test(pin) ? (pin.startsWith('11') ? 'Delhi PIN: delivered the same day.' : 'Delivered in 5 business days.') : '';
@@ -140,8 +134,51 @@ function renderCheckout() {
       if (el.required && !el.checkValidity()) { f.classList.add('bad'); first = first || el; } else f.classList.remove('bad');
     });
     if (first) { first.focus(); first.scrollIntoView({ block: 'center', behavior: 'smooth' }); $('payMsg').textContent = 'Check the highlighted fields.'; return; }
-    startPayment(form, totals(method()));
+    saveAndPay(form, totals(method()));
   });
+}
+
+// Website orders: save the customer's details to Supabase (merch_orders, insert-only),
+// then send them to the Razorpay Payment Page to pay.
+async function saveAndPay(form, t) {
+  const btn = $('payBtn'), label = btn.textContent, msg = $('payMsg');
+  const lines = Bag.lines();
+  const ref = 'DPC-' + Math.random().toString(36).slice(2, 8).toUpperCase().replace(/[^A-Z0-9]/g, 'X');
+  const courier = form.elements.ship.value === 'courier';
+  const row = {
+    ref, name: $('name').value.trim(), phone: $('phone').value.replace(/\D/g, '').slice(-10), email: $('email').value.trim(),
+    items: lines.map(l => ({ id: l.id, name: l.p.name, size: l.size, qty: l.qty, price: l.p.price })),
+    delivery: courier ? 'delivery' : 'pickup',
+    address: courier ? `${$('line1').value.trim()}, ${$('city').value.trim()}` : '',
+    pin: courier ? $('pin').value.trim() : '', total: t.total,
+  };
+  btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Saving your details';
+  let saved = false;
+  try {
+    const r = await fetch(`${SB.url}/rest/v1/merch_orders`, { method: 'POST', headers: { apikey: SB.key, Authorization: `Bearer ${SB.key}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify(row) });
+    saved = r.ok;
+    if (!r.ok && r.status === 400) { btn.disabled = false; btn.textContent = label; msg.textContent = 'Please check your mobile number, email and PIN code.'; return; }
+  } catch (e) {}
+  if (!saved) window.DPC?.report?.('Shop: merch order not saved', new Error(ref));
+  try { localStorage.setItem('dpcShopLastOrder', JSON.stringify(row)); } catch (e) {}
+  renderPay(row);
+}
+
+function renderPay(o) {
+  scrollTo({ top: 0 });
+  const pick = o.items.map(i => `<li><b>${esc(i.name)} – ${esc(i.size)}</b> × ${i.qty}</li>`).join('');
+  main.innerHTML = `<div class="done">
+    <p class="steps-bar" style="justify-content:center"><span>Bag</span>›<span>Details</span>›<b>Payment</b></p>
+    <div class="tick" aria-hidden="true">✓</div>
+    <h1 class="serif">Details saved, ${esc(o.name.split(' ')[0])}.</h1>
+    <p class="ord">Order reference <b>${o.ref}</b></p>
+    <div class="summary" style="margin-top:24px"><h2 class="serif">On the payment page, choose:</h2>
+      <ul class="pick">${pick}</ul>
+      <p class="fine-note" style="margin-top:10px">Use the same name, email and phone (${esc(o.phone)}) so we can match your payment.</p></div>
+    <p style="margin-top:24px"><a class="btn-dark" id="goPay" href="${PAY_LINK}" style="display:inline-flex;width:auto;padding:0 32px">Pay ${rupees(o.total)} on Razorpay</a></p>
+    <p class="fine-note" style="margin-top:12px">Free DPL towel included · ${o.delivery === 'delivery' ? (o.pin.startsWith('11') ? 'Same-day delivery in Delhi' : 'Delivered in 5 business days') : 'Pick up at your next DPC game'}</p>
+  </div>`;
+  $('goPay').addEventListener('click', () => Bag.clear());
 }
 
 // Real payments: a Supabase Edge Function creates the Razorpay order (prices set on the server),

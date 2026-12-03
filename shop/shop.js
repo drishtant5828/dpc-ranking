@@ -10,7 +10,9 @@ const FREEBIE = 'DPL Towel';
 const SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
 // Stock per size. Keep in step with STOCK in supabase/functions/shop-create-order.
 const STOCK = { XS: 0, S: 12, M: 16, L: 20, XL: 0, XXL: 1 };
-const SHIPPING = { courier: 99, freeOver: 2999 };
+const SHIPPING = { courier: 0, freeOver: 0 };
+// Payment happens on this Razorpay Payment Page after the details are saved to Supabase.
+const PAY_LINK = 'https://rzp.io/rzp/bDoKifH';
 const rupees = n => '₹' + n.toLocaleString('en-IN');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const lum = hex => { const n = parseInt(hex.slice(1), 16); return ((n >> 16) * .299 + (n >> 8 & 255) * .587 + (n & 255) * .114) / 255; };
@@ -71,7 +73,7 @@ function renderDrawer() {
   body.innerHTML += `<div class="line free"><div class="thumb gift" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8S10.5 4 8 4a2 2 0 0 0 0 4h4zm0 0s1.5-4 4-4a2 2 0 0 1 0 4h-4z"/></svg></div><div class="lmeta"><p class="lname">${FREEBIE}</p><p class="lsub">Free with every hoodie · Qty ${free}</p></div><div class="lprice">Free</div></div>`;
   const sub = Bag.subtotal();
   foot.innerHTML = `<div class="sumrow"><span>Subtotal</span><b>${rupees(sub)}</b></div>
-    <p class="fine-note">Prices include GST. Free pickup at DPC games. Delivery ₹${SHIPPING.courier}: same day in Delhi, 5 business days across India.</p>
+    <p class="fine-note">Prices include GST. Free pickup at DPC games, free delivery: same day in Delhi, 5 business days across India.</p>
     <a class="btn-dark" href="checkout.html">Checkout</a><button class="btn-light" data-close>Keep shopping</button>`;
   body.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { const items = Bag.load(), i = +b.dataset.q; Bag.setQty(i, items[i].qty + +b.dataset.d); renderDrawer(); });
   body.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { Bag.setQty(+b.dataset.rm, 0); renderDrawer(); });

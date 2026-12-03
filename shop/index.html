@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="shop.css?v=14">
+<link rel="stylesheet" href="shop.css?v=15">
 </head>
 <body>
 <header>
@@ -18,6 +18,7 @@
     <a class="logo serif" href="../league/"><img class="crest" src="../img/crest.jpg" alt="" width="36" height="36">Delhi Padel League</a>
     <nav aria-label="Shop"><a href="../league/">The League</a><a href="../league/results/">Results</a><a href="../">Community</a></nav>
     <div class="icons">
+      <button class="icon" aria-label="Bag" id="bagBtn"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="count" id="bagCount"></span></button>
     </div>
   </div>
 </header>
@@ -36,10 +37,10 @@
       <p class="desc" id="pDesc"></p>
       <p class="lbl">Colour: <span id="pColour"></span></p>
       <div class="swatches" id="swatches" role="group" aria-label="Colour"></div>
-      <p class="lbl">Sizes</p>
+      <p class="lbl">Size</p>
       <div class="sizes" id="sizes" role="group" aria-label="Size"></div>
       <div class="buy">
-        <a class="add" id="buy" target="_blank" rel="noopener"><span>Orders opening soon</span></a>
+        <button class="add" id="add" disabled><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span>Select a size</span></button>
       </div>
       <p class="msg" id="msg" role="status"></p>
       <details class="more" open><summary>Details</summary>
@@ -66,7 +67,7 @@
   </div>
 </footer>
 
-<script src="shop.js?v=7"></script>
+<script src="shop.js?v=8"></script>
 <script>
 const $ = id => document.getElementById(id);
 const p = PRODUCTS[0];
@@ -97,20 +98,15 @@ $('pPrice').textContent = rupees(p.price);
 $('pDesc').textContent = p.desc;
 $('pColour').textContent = p.colours[0][0];
 $('swatches').innerHTML = p.colours.map(c => `<button style="background:${c[1]}" aria-label="${c[0]}" aria-pressed="true"></button>`).join('');
-$('sizes').innerHTML = SIZES.map(s => STOCK[s] > 0 ? `<span class="chip">${s}${STOCK[s] <= 3 ? `<small>Only ${STOCK[s]} left</small>` : ''}</span>` : `<span class="chip soldout" aria-label="${s}, sold out">${s}<small>Sold out</small></span>`).join('');
-
-// Payments run on a Razorpay Payment Page (size, delivery and address are chosen there).
-// Paste the page link here to open orders; leave empty and the button reads "Orders opening soon".
-const PAY_LINK = 'https://rzp.io/rzp/bDoKifH';
-if (PAY_LINK) {
-  $('buy').href = PAY_LINK;
-  $('buy').querySelector('span').textContent = `Buy now · ${rupees(p.price)}`;
-  $('msg').textContent = 'Opens Razorpay. Choose your size and delivery there.';
-} else {
-  $('buy').removeAttribute('href');
-  $('buy').setAttribute('aria-disabled', 'true');
-  $('msg').innerHTML = 'Follow <a href="https://www.instagram.com/delhipadelleague/" target="_blank" rel="noopener" style="text-decoration:underline">@delhipadelleague</a> to hear when orders open.';
-}
+$('sizes').innerHTML = SIZES.map(s => STOCK[s] > 0
+  ? `<button aria-pressed="false" data-size="${s}">${s}${STOCK[s] <= 3 ? `<small>Only ${STOCK[s]} left</small>` : ''}</button>`
+  : `<button class="soldout" disabled aria-label="${s}, sold out">${s}<small>Sold out</small></button>`).join('');
+$('sizes').querySelectorAll('button[data-size]').forEach(b => b.onclick = () => {
+  $('sizes').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  size = b.dataset.size; $('add').disabled = false; $('add').querySelector('span').textContent = 'Add to cart';
+});
+$('add').onclick = () => { Bag.add(p.id, p.colours[0][0], size); openDrawer('bag'); };
+$('bagBtn').onclick = () => openDrawer('bag');
 showImg(0);
 </script>
 </body>
