@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="shop.css?v=13">
+<link rel="stylesheet" href="shop.css?v=14">
 </head>
 <body>
 <header>
@@ -66,7 +66,7 @@
   </div>
 </footer>
 
-<script src="shop.js?v=6"></script>
+<script src="shop.js?v=7"></script>
 <script>
 const $ = id => document.getElementById(id);
 const p = PRODUCTS[0];
@@ -97,11 +97,11 @@ $('pPrice').textContent = rupees(p.price);
 $('pDesc').textContent = p.desc;
 $('pColour').textContent = p.colours[0][0];
 $('swatches').innerHTML = p.colours.map(c => `<button style="background:${c[1]}" aria-label="${c[0]}" aria-pressed="true"></button>`).join('');
-$('sizes').innerHTML = SIZES.map(s => STOCK[s] > 0 ? `<span class="chip">${s}</span>` : `<span class="chip soldout" aria-label="${s}, sold out">${s}<small>Sold out</small></span>`).join('');
+$('sizes').innerHTML = SIZES.map(s => STOCK[s] > 0 ? `<span class="chip">${s}${STOCK[s] <= 3 ? `<small>Only ${STOCK[s]} left</small>` : ''}</span>` : `<span class="chip soldout" aria-label="${s}, sold out">${s}<small>Sold out</small></span>`).join('');
 
 // Payments run on a Razorpay Payment Page (size, delivery and address are chosen there).
 // Paste the page link here to open orders; leave empty and the button reads "Orders opening soon".
-const PAY_LINK = '';
+const PAY_LINK = 'https://rzp.io/rzp/bDoKifH';
 if (PAY_LINK) {
   $('buy').href = PAY_LINK;
   $('buy').querySelector('span').textContent = `Buy now · ${rupees(p.price)}`;

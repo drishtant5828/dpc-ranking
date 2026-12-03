@@ -7,9 +7,9 @@ const PRODUCTS = [
     images: [['hoodie-front.jpg', 'The League Hoodie on a hanger by the court'], ['hoodie-worn-2.jpg', 'The League Hoodie being worn at the league'], ['hoodie-script.jpg', 'Delhi Padel League script on the chest'], ['hoodie-back.mp4', 'Video: the back print on the court fence', 'hoodie-back-poster.jpg'], ['hoodie-back.jpg', 'The back print: Delhi Padel League crest, 2026'], ['hoodie-crest.jpg', 'The crest on the left chest']] },
 ];
 const FREEBIE = 'DPL Towel';
-const SIZES = ['S', 'M', 'L', 'XL', 'XXL'];
+const SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
 // Stock per size. Keep in step with STOCK in supabase/functions/shop-create-order.
-const STOCK = { S: 10, M: 10, L: 10, XL: 0, XXL: 10 };
+const STOCK = { XS: 0, S: 12, M: 16, L: 20, XL: 0, XXL: 1 };
 const SHIPPING = { courier: 99, freeOver: 2999 };
 const rupees = n => '₹' + n.toLocaleString('en-IN');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

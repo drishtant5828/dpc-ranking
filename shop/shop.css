@@ -288,3 +288,4 @@ a.add[aria-disabled="true"]{opacity:.5;cursor:default}
 .sizes .chip{min-width:52px;min-height:40px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:14px;display:inline-flex;align-items:center;justify-content:center;flex-direction:column;line-height:1.1;padding:0 10px}
 .sizes .chip.soldout{background:transparent;color:var(--ink-3);border-style:dashed;text-decoration:line-through}
 .sizes .chip.soldout small{font-size:9px;text-decoration:none}
+.sizes .chip small{font-size:9px;color:#b8423a;font-weight:600}
