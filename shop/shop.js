@@ -18,10 +18,11 @@ const PAY_LINKS = {
   2000: 'https://rzp.io/rzp/bDoKifH',
   4000: 'https://rzp.io/rzp/qbe2iNn9',
   6000: 'https://rzp.io/rzp/xB5d3By',
-  8000: '',
-  10000: '',
+  8000: 'https://rzp.io/rzp/dyb7JTIH',
+  10000: 'https://rzp.io/rzp/1FmVe76w',
 };
 const payLinkFor = total => PAY_LINKS[total] || PAY_LINK;
+const MAX_PER_ORDER = 5;   // hoodies per order (the links stop at ₹10,000)
 const rupees = n => '₹' + n.toLocaleString('en-IN');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const lum = hex => { const n = parseInt(hex.slice(1), 16); return ((n >> 16) * .299 + (n >> 8 & 255) * .587 + (n & 255) * .114) / 255; };
@@ -36,10 +37,12 @@ const Bag = {
   save(items) { try { localStorage.setItem(this.key, JSON.stringify(items)); } catch (e) {} renderBagCount(); },
   add(id, colour, size) {
     const items = this.load(), hit = items.find(x => x.id === id && x.colour === colour && x.size === size);
+    if (items.reduce((a, x) => a + x.qty, 0) >= MAX_PER_ORDER) { this.limitHit = true; return; }
+    this.limitHit = false;
     if (hit) hit.qty = Math.min(hit.qty + 1, STOCK[size] ?? 10); else items.push({ id, colour, size, qty: 1 });
     this.save(items);
   },
-  setQty(i, qty) { const items = this.load(); if (qty < 1) items.splice(i, 1); else items[i].qty = Math.min(qty, STOCK[items[i].size] ?? 10); this.save(items); },
+  setQty(i, qty) { const items = this.load(); const others = items.reduce((a, x, k) => a + (k === i ? 0 : x.qty), 0); this.limitHit = qty > items[i].qty && others + qty > MAX_PER_ORDER; if (qty < 1) items.splice(i, 1); else items[i].qty = Math.min(qty, STOCK[items[i].size] ?? 10, MAX_PER_ORDER - others); this.save(items); },
   clear() { this.save([]); },
   lines() { return this.load().map(x => { const p = product(x.id); return p && { ...x, p, hex: (p.colours.find(c => c[0] === x.colour) || p.colours[0])[1], total: p.price * x.qty }; }).filter(Boolean); },
   subtotal() { return this.lines().reduce((a, l) => a + l.total, 0); },
@@ -81,7 +84,7 @@ function renderDrawer() {
   const free = lines.reduce((a, l) => a + l.qty, 0);
   body.innerHTML += `<div class="line free"><div class="thumb gift" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8S10.5 4 8 4a2 2 0 0 0 0 4h4zm0 0s1.5-4 4-4a2 2 0 0 1 0 4h-4z"/></svg></div><div class="lmeta"><p class="lname">${FREEBIE}</p><p class="lsub">Free with every hoodie · Qty ${free}</p></div><div class="lprice">Free</div></div>`;
   const sub = Bag.subtotal();
-  foot.innerHTML = `<div class="sumrow"><span>Subtotal</span><b>${rupees(sub)}</b></div>
+  foot.innerHTML = `${Bag.limitHit ? `<p class="fine-note" style="color:#b8423a;margin-bottom:8px">Up to ${MAX_PER_ORDER} hoodies per order.</p>` : ''}<div class="sumrow"><span>Subtotal</span><b>${rupees(sub)}</b></div>
     <p class="fine-note">Prices include GST. Free pickup at DPC games, free delivery: same day in Delhi, 5 business days across India.</p>
     <a class="btn-dark" href="checkout.html">Checkout</a><button class="btn-light" data-close>Keep shopping</button>`;
   body.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { const items = Bag.load(), i = +b.dataset.q; Bag.setQty(i, items[i].qty + +b.dataset.d); renderDrawer(); });
