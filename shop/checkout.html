@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="shop.css?v=11">
+<link rel="stylesheet" href="shop.css?v=12">
 </head>
 <body>
 <header>
@@ -37,7 +37,7 @@
   </div>
 </div>
 
-<script src="shop.js?v=4"></script>
+<script src="shop.js?v=5"></script>
 <script>
 const $ = id => document.getElementById(id);
 const main = $('main');
@@ -85,13 +85,14 @@ function renderCheckout() {
 
     <section class="block"><h2><i>2</i>Delivery</h2>
       <label class="opt"><input type="radio" name="ship" value="pickup" checked><span class="ot"><b>Pick up at a DPC game</b><small>Collect at your next DPC game or event. We'll WhatsApp you when it's ready.</small></span><span class="ov">Free</span></label>
-      <label class="opt"><input type="radio" name="ship" value="courier"><span class="ot"><b>Courier to your address</b><small>3–5 working days across India. Free over ${rupees(SHIPPING.freeOver)}.</small></span><span class="ov" id="courierPrice"></span></label>
+      <label class="opt"><input type="radio" name="ship" value="courier"><span class="ot"><b>Deliver to your address</b><small>Same day in Delhi · 5 business days across India</small></span><span class="ov" id="courierPrice"></span></label>
       <div class="addr fields" id="addr" hidden>
         <div class="f"><label for="line1">Address</label><textarea id="line1" name="line1" autocomplete="street-address" placeholder="House / flat, street, landmark"></textarea><p class="err">Enter your address.</p></div>
         <div class="two">
           <div class="f"><label for="city">City</label><input id="city" name="city" autocomplete="address-level2" value="New Delhi"><p class="err">Enter your city.</p></div>
           <div class="f"><label for="pin">PIN code</label><input id="pin" name="pin" inputmode="numeric" autocomplete="postal-code" pattern="[1-9][0-9]{5}" placeholder="110001"><p class="err">Enter a 6-digit PIN code.</p></div>
         </div>
+        <p class="eta" id="eta" aria-live="polite"></p>
       </div>
     </section>
 
@@ -121,9 +122,12 @@ function renderCheckout() {
     $('sumBox').innerHTML = summaryHTML(lines, t, true);
     $('payBtn').textContent = 'Pay ' + rupees(t.total);
     addr.hidden = method() !== 'courier';
+    const pin = $('pin').value.trim();
+    $('eta').textContent = /^[1-9]\d{5}$/.test(pin) ? (pin.startsWith('11') ? 'Delhi PIN: delivered the same day.' : 'Delivered in 5 business days.') : '';
     ['line1', 'city', 'pin'].forEach(id => $(id).required = method() === 'courier');
   };
   form.addEventListener('change', refresh);
+  $('pin').addEventListener('input', refresh);
   form.addEventListener('input', e => { const f = e.target.closest('.f'); if (f && e.target.checkValidity()) f.classList.remove('bad'); });
   refresh();
 
@@ -218,7 +222,7 @@ function renderDone(o) {
     ${summaryHTML(o.lines, o.t, false)}
     <ul class="next-steps">
       <li><span class="nb">1</span><span><b>Keep your order number</b> ${o.id}. We'll confirm on WhatsApp at ${esc(o.phone)}.</span></li>
-      <li><span class="nb">2</span><span><b>${o.ship === 'courier' ? 'Courier' : 'Pickup'}</b> ${o.ship === 'courier' ? 'to ' + esc(o.address) + ' in 3–5 working days.' : 'at your next DPC game. We will WhatsApp you when it is ready.'}</span></li>
+      <li><span class="nb">2</span><span><b>${o.ship === 'courier' ? 'Delivery' : 'Pickup'}</b> ${o.ship === 'courier' ? 'to ' + esc(o.address) + (/\b11\d{4}\b/.test(o.address) ? ', today (Delhi).' : ' in 5 business days.') : 'at your next DPC game. We will WhatsApp you when it is ready.'}</span></li>
       <li><span class="nb">3</span><span><b>Wrong size?</b> Swap it at any DPC game within 30 days.</span></li>
     </ul>
     <p style="margin-top:28px"><a class="btn-dark" href="index.html" style="display:inline-flex;width:auto;padding:0 28px">Keep shopping</a></p>

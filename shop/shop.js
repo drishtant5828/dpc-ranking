@@ -1,13 +1,15 @@
 // DPC shop: products, the photographed-tee renderer, and the bag (saved in this browser).
 // Names, prices, colours and descriptions are placeholders until the real Drop 01 line-up is confirmed.
 const PRODUCTS = [
-  { id: 'league-hoodie', name: 'The League Hoodie', price: 2999, tag: 'Season One',
+  { id: 'league-hoodie', name: 'The League Hoodie', price: 2000, tag: 'Season One',
     desc: 'A cream half-zip with Delhi Padel League in script across the chest, the crest on the left, and the full India Gate crest printed big across the back. Made for Season One, worn long after it.',
     colours: [['Cream', '#f1ece0']],
-    images: [['hoodie-front.jpg', 'The League Hoodie on a hanger by the court'], ['hoodie-back.jpg', 'The back print: Delhi Padel League crest, 2026'], ['hoodie-back.mp4', 'Video: the back print on the court fence', 'hoodie-back-poster.jpg'], ['hoodie-script.jpg', 'Delhi Padel League script on the chest'], ['hoodie-crest.jpg', 'The crest on the left chest'], ['hoodie-worn.jpg', 'The League Hoodie being worn at the league'], ['hoodie-worn-2.jpg', 'The League Hoodie being worn at the league']] },
+    images: [['hoodie-front.jpg', 'The League Hoodie on a hanger by the court'], ['hoodie-back.jpg', 'The back print: Delhi Padel League crest, 2026'], ['hoodie-back.mp4', 'Video: the back print on the court fence', 'hoodie-back-poster.jpg'], ['hoodie-script.jpg', 'Delhi Padel League script on the chest'], ['hoodie-crest.jpg', 'The crest on the left chest'], ['hoodie-worn-2.jpg', 'The League Hoodie being worn at the league']] },
 ];
 const FREEBIE = 'DPL Towel';
 const SIZES = ['S', 'M', 'L', 'XL', 'XXL'];
+// Stock per size. Keep in step with STOCK in supabase/functions/shop-create-order.
+const STOCK = { S: 10, M: 10, L: 10, XL: 0, XXL: 10 };
 const SHIPPING = { courier: 99, freeOver: 2999 };
 const rupees = n => '₹' + n.toLocaleString('en-IN');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -23,10 +25,10 @@ const Bag = {
   save(items) { try { localStorage.setItem(this.key, JSON.stringify(items)); } catch (e) {} renderBagCount(); },
   add(id, colour, size) {
     const items = this.load(), hit = items.find(x => x.id === id && x.colour === colour && x.size === size);
-    hit ? hit.qty++ : items.push({ id, colour, size, qty: 1 });
+    if (hit) hit.qty = Math.min(hit.qty + 1, STOCK[size] ?? 10); else items.push({ id, colour, size, qty: 1 });
     this.save(items);
   },
-  setQty(i, qty) { const items = this.load(); if (qty < 1) items.splice(i, 1); else items[i].qty = Math.min(qty, 10); this.save(items); },
+  setQty(i, qty) { const items = this.load(); if (qty < 1) items.splice(i, 1); else items[i].qty = Math.min(qty, STOCK[items[i].size] ?? 10); this.save(items); },
   clear() { this.save([]); },
   lines() { return this.load().map(x => { const p = product(x.id); return p && { ...x, p, hex: (p.colours.find(c => c[0] === x.colour) || p.colours[0])[1], total: p.price * x.qty }; }).filter(Boolean); },
   subtotal() { return this.lines().reduce((a, l) => a + l.total, 0); },
@@ -69,7 +71,7 @@ function renderDrawer() {
   body.innerHTML += `<div class="line free"><div class="thumb gift" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8S10.5 4 8 4a2 2 0 0 0 0 4h4zm0 0s1.5-4 4-4a2 2 0 0 1 0 4h-4z"/></svg></div><div class="lmeta"><p class="lname">${FREEBIE}</p><p class="lsub">Free with every hoodie · Qty ${free}</p></div><div class="lprice">Free</div></div>`;
   const sub = Bag.subtotal();
   foot.innerHTML = `<div class="sumrow"><span>Subtotal</span><b>${rupees(sub)}</b></div>
-    <p class="fine-note">Prices include GST. Free pickup at DPC games; courier ₹${SHIPPING.courier}, free over ${rupees(SHIPPING.freeOver)}.</p>
+    <p class="fine-note">Prices include GST. Free pickup at DPC games. Delivery ₹${SHIPPING.courier}: same day in Delhi, 5 business days across India.</p>
     <a class="btn-dark" href="checkout.html">Checkout</a><button class="btn-light" data-close>Keep shopping</button>`;
   body.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { const items = Bag.load(), i = +b.dataset.q; Bag.setQty(i, items[i].qty + +b.dataset.d); renderDrawer(); });
   body.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { Bag.setQty(+b.dataset.rm, 0); renderDrawer(); });
