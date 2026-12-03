@@ -252,3 +252,26 @@ footer{border-top:1px solid var(--line);padding:48px 0 calc(32px + env(safe-area
 @media(max-width:380px){.logo{font-size:18px}.logo .crest{width:32px;height:32px}}
 .logo{white-space:nowrap}
 @media(max-width:520px){.logo{font-size:18px;gap:8px}.logo .crest{width:32px;height:32px}.icons{gap:0}}
+/* single product: gallery, freebie, details */
+.pgal{display:grid;gap:10px}
+.pmain{position:relative;background:var(--card);border-radius:var(--r);overflow:hidden;aspect-ratio:4/5}
+.pmain img{width:100%;height:100%;object-fit:cover}
+.gnav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.88);font-size:24px;line-height:1;display:grid;place-items:center;color:var(--ink)}
+.gnav.prev{left:12px}.gnav.next{right:12px}
+.gcount{position:absolute;bottom:12px;right:12px;background:rgba(20,20,18,.6);color:#fff;font-size:12px;padding:3px 9px;border-radius:999px}
+.pthumbs{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.pthumbs button{border-radius:8px;overflow:hidden;aspect-ratio:4/5;opacity:.6;outline-offset:2px;transition:opacity .15s}
+.pthumbs button[aria-current="true"]{opacity:1;box-shadow:0 0 0 2px var(--ink)}
+.pthumbs img{width:100%;height:100%;object-fit:cover}
+.freebie{display:flex;align-items:center;gap:10px;margin-top:16px;padding:12px 14px;border-radius:10px;background:#eef3ec;border:1px solid #cfe0cf;font-size:14px;color:#1f4a2e}
+.freebie svg,.thumb.gift svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;flex:none}
+.freebie b{font-weight:600}
+.thumb img{width:100%;height:100%;object-fit:cover;border-radius:6px}
+.thumb{padding:0;overflow:hidden}
+.thumb.gift{display:grid;place-items:center;color:#1f4a2e;background:#eef3ec}
+.line.free .lprice{color:#1f4a2e;font-weight:600}
+.more{margin-top:22px;border-top:1px solid var(--line);padding-top:14px}
+.more summary{cursor:pointer;font-weight:600;font-size:14px;min-height:32px;list-style:none}
+.more summary::-webkit-details-marker{display:none}
+.more ul{margin:6px 0 0 18px;color:var(--ink-2);font-size:14px;display:grid;gap:4px}
+@media(min-width:860px){.product{align-items:start}}

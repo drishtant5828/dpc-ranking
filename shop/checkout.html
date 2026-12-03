@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="shop.css?v=9">
+<link rel="stylesheet" href="shop.css?v=10">
 </head>
 <body>
 <header>
@@ -37,7 +37,7 @@
   </div>
 </div>
 
-<script src="shop.js?v=2"></script>
+<script src="shop.js?v=3"></script>
 <script>
 const $ = id => document.getElementById(id);
 const main = $('main');
@@ -46,13 +46,16 @@ function totals(method) {
   const sub = Bag.subtotal();
   const ship = method === 'courier' && sub < SHIPPING.freeOver ? SHIPPING.courier : 0;
   const total = sub + ship;
-  return { sub, ship, total, gst: Math.round(total * 5 / 105) };
+  // GST on clothing: 5% up to ₹2,500 a piece, 18% above; delivery follows the goods' rate.
+  const gst = Math.round(Bag.lines().reduce((g, l) => { const r = l.p.price > 2500 ? 18 : 5; return g + (l.total + ship * l.total / (sub || 1)) * r / (100 + r); }, 0));
+  return { sub, ship, total, gst };
 }
 function summaryHTML(lines, t, editable) {
   return `<div class="summary"><h2 class="serif">Order summary</h2>
-    ${lines.map(l => `<div class="line"><div class="thumb">${tee(l.p, l.hex)}</div>
+    ${lines.map(l => `<div class="line"><div class="thumb">${thumb(l.p)}</div>
       <div class="lmeta"><p class="lname">${esc(l.p.name)}</p><p class="lsub">${esc(l.colour)} · ${esc(l.size)} · Qty ${l.qty}</p></div>
       <div class="lprice">${rupees(l.total)}</div></div>`).join('')}
+    <div class="line free"><div class="thumb gift" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8S10.5 4 8 4a2 2 0 0 0 0 4h4zm0 0s1.5-4 4-4a2 2 0 0 1 0 4h-4z"/></svg></div><div class="lmeta"><p class="lname">${FREEBIE}</p><p class="lsub">Free with every hoodie · Qty ${lines.reduce((a, l) => a + l.qty, 0)}</p></div><div class="lprice">Free</div></div>
     ${editable ? '<p style="margin-top:10px;font-size:13px"><a href="index.html" style="text-decoration:underline">Edit bag</a></p>' : ''}
     <div class="sum"><div><span>Subtotal</span><span>${rupees(t.sub)}</span></div>
       <div><span>Delivery</span><span id="shipVal">${t.ship ? rupees(t.ship) : 'Free'}</span></div>

@@ -4,67 +4,55 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Shop | Delhi Padel League</title>
-<meta name="description" content="The Delhi Padel League collection: tees made for the court and worn off it.">
+<meta name="description" content="The League Hoodie: the official Delhi Padel League Season One half-zip, with a free DPL towel.">
 <meta name="theme-color" content="#f5f2ec">
-<!-- Garment base photo: Unsplash photo-1778671394516-8270eac13c42 (Unsplash licence, free for commercial use). Replace img/tee.png with real DPC merch shots. -->
 <link rel="icon" href="../img/crest.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="shop.css?v=9">
+<link rel="stylesheet" href="shop.css?v=10">
 </head>
 <body>
 <header>
   <div class="wrap hd">
     <a class="logo serif" href="../league/"><img class="crest" src="../img/crest.jpg" alt="" width="36" height="36">Delhi Padel League</a>
-    <nav aria-label="Shop"><a href="./">Shop all</a><a href="./#catalogue">Drop 01</a><a href="../">Community</a></nav>
+    <nav aria-label="Shop"><a href="../league/">The League</a><a href="../league/results/">Results</a><a href="../">Community</a></nav>
     <div class="icons">
-      <button class="icon" aria-label="Browse the drop" id="searchBtn"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
-      <button class="icon" aria-label="Saved pieces" id="savedBtn"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span class="count" id="savedCount"></span></button>
       <button class="icon" aria-label="Bag" id="bagBtn"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="count" id="bagCount"></span></button>
     </div>
   </div>
 </header>
 
 <main id="top">
-  <section class="wrap catalogue" id="catalogue">
-    <h1 class="serif">Shop all</h1>
-    <div class="grid" id="grid" role="list"></div>
-  </section>
-
-  <section class="wrap product" id="product" hidden>
-    <a class="back-link" href="./">← All pieces</a>
-    <div class="gallery" id="gallery" aria-live="polite"></div>
+  <section class="wrap product">
+    <div class="pgal">
+      <div class="pmain" id="pmain" aria-live="polite"></div>
+      <div class="pthumbs" id="pthumbs" role="group" aria-label="Photos"></div>
+    </div>
     <div class="info">
-      <span class="badge" id="pBadge">New</span>
+      <span class="badge" id="pBadge"></span>
       <h1 class="serif" id="pName"></h1>
       <p class="price" id="pPrice"></p>
+      <div class="freebie"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8S10.5 4 8 4a2 2 0 0 0 0 4h4zm0 0s1.5-4 4-4a2 2 0 0 1 0 4h-4z"/></svg><span><b>Free DPL towel</b> with every hoodie</span></div>
       <p class="desc" id="pDesc"></p>
       <p class="lbl">Colour: <span id="pColour"></span></p>
       <div class="swatches" id="swatches" role="group" aria-label="Colour"></div>
-      <p class="lbl" id="size">Size</p>
+      <p class="lbl">Size</p>
       <div class="sizes" id="sizes" role="group" aria-label="Size"></div>
       <div class="buy">
         <button class="add" id="add" disabled><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span>Select a size</span></button>
-        <button class="wish" id="wish" aria-label="Save for later" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button>
       </div>
       <p class="msg" id="msg" role="status"></p>
+      <details class="more" open><summary>Details</summary>
+        <ul><li>Cream half-zip with a fold-over collar</li><li>Delhi Padel League script on the chest, crest on the left</li><li>Full India Gate crest printed across the back</li><li>Relaxed, oversized fit: take your usual size</li></ul>
+      </details>
       <div class="perks">
-        <div class="perk"><svg viewBox="0 0 24 24"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg><span><b>Free pickup</b>at any DPC event</span></div>
+        <div class="perk"><svg viewBox="0 0 24 24"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg><span><b>Free pickup</b>at any DPC game</span></div>
         <div class="perk"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg><span><b>Easy exchange</b>wrong size? swap it</span></div>
         <div class="perk"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg><span><b>Secure payment</b>UPI and cards</span></div>
       </div>
     </div>
   </section>
-
-  <section class="wrap picks" id="picks" hidden>
-    <div class="picks-head">
-      <div><span class="badge">Drop 01</span><h2 class="serif">/ The drop</h2></div>
-      <div class="arrows"><button aria-label="Scroll back" id="rowPrev">←</button><button aria-label="Scroll forward" id="rowNext">→</button></div>
-    </div>
-    <div class="row" id="row" role="list"></div>
-  </section>
-
 </main>
 
 <footer>
@@ -79,67 +67,42 @@
   </div>
 </footer>
 
-<script src="shop.js?v=2"></script>
+<script src="shop.js?v=3"></script>
 <script>
-let cur = 0, colour = 0, size = null;
 const $ = id => document.getElementById(id);
+const p = PRODUCTS[0];
+let img = 0, size = null;
 
-function show(i, keepColour) {
-  cur = i; if (!keepColour) colour = 0; size = null;
-  const p = PRODUCTS[i], [cName, hex] = p.colours[colour];
-  $('gallery').innerHTML = tee(p, hex) + `<div class="dots">${p.colours.map((c, k) => `<button aria-label="${c[0]}" aria-current="${k === colour}"></button>`).join('')}</div>`;
-  $('gallery').querySelectorAll('.dots button').forEach((b, k) => b.onclick = () => { colour = k; show(cur, true); });
-  $('pBadge').textContent = p.tag || ''; $('pBadge').hidden = !p.tag;
-  $('pName').textContent = p.name;
-  $('pPrice').textContent = rupees(p.price);
-  $('pDesc').textContent = p.desc;
-  $('pColour').textContent = cName;
-  $('swatches').innerHTML = p.colours.map((c, k) => `<button style="background:${c[1]}" aria-label="${c[0]}" aria-pressed="${k === colour}"></button>`).join('');
-  $('swatches').querySelectorAll('button').forEach((b, k) => b.onclick = () => { colour = k; show(cur, true); });
-  $('sizes').innerHTML = SIZES.map(s => `<button aria-pressed="false">${s}</button>`).join('');
-  $('sizes').querySelectorAll('button').forEach(b => b.onclick = () => {
-    $('sizes').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
-    size = b.textContent; $('add').disabled = false; $('add').querySelector('span').textContent = 'Add to cart';
-  });
-  $('add').disabled = true; $('add').querySelector('span').textContent = 'Select a size';
-  $('msg').textContent = '';
-  document.querySelectorAll('.card').forEach((c, k) => c.classList.toggle('on', k === i));
+function showImg(i) {
+  img = (i + p.images.length) % p.images.length;
+  const [src, alt] = p.images[img];
+  $('pmain').innerHTML = `<img src="img/${src}" alt="${alt}" width="1080" height="1350">
+    <button class="gnav prev" aria-label="Previous photo">‹</button><button class="gnav next" aria-label="Next photo">›</button>
+    <span class="gcount">${img + 1} / ${p.images.length}</span>`;
+  $('pmain').querySelector('.prev').onclick = () => showImg(img - 1);
+  $('pmain').querySelector('.next').onclick = () => showImg(img + 1);
+  $('pthumbs').querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-current', k === img));
 }
+$('pthumbs').innerHTML = p.images.map(([src, alt], k) => `<button aria-label="Photo ${k + 1}: ${alt}"><img src="img/${src}" alt="" loading="lazy"></button>`).join('');
+$('pthumbs').querySelectorAll('button').forEach((b, k) => b.onclick = () => showImg(k));
+let sx = null;
+$('pmain').addEventListener('touchstart', e => sx = e.touches[0].clientX, { passive: true });
+$('pmain').addEventListener('touchend', e => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 40) showImg(img + (dx < 0 ? 1 : -1)); sx = null; });
 
-$('row').innerHTML = PRODUCTS.map((p, i) => `<button class="card" role="listitem" data-i="${i}">
-  <div class="ph">${p.tag ? `<span class="tag">${p.tag}</span>` : ''}${tee(p, p.colours[0][1])}</div>
-  <p>${p.name}</p><p class="cp">${rupees(p.price)}</p>
-  <div class="cdots">${p.colours.map(c => `<i style="background:${c[1]}"></i>`).join('')}</div></button>`).join('');
-$('row').querySelectorAll('.card').forEach(c => c.onclick = () => { location.hash = PRODUCTS[+c.dataset.i].id; });
-$('rowPrev').onclick = () => $('row').scrollBy({ left: -$('row').clientWidth * .8, behavior: 'smooth' });
-$('rowNext').onclick = () => $('row').scrollBy({ left: $('row').clientWidth * .8, behavior: 'smooth' });
-$('searchBtn').onclick = () => { location.hash = 'catalogue'; };
+$('pBadge').textContent = p.tag;
+$('pName').textContent = p.name;
+$('pPrice').textContent = rupees(p.price);
+$('pDesc').textContent = p.desc;
+$('pColour').textContent = p.colours[0][0];
+$('swatches').innerHTML = p.colours.map(c => `<button style="background:${c[1]}" aria-label="${c[0]}" aria-pressed="true"></button>`).join('');
+$('sizes').innerHTML = SIZES.map(s => `<button aria-pressed="false">${s}</button>`).join('');
+$('sizes').querySelectorAll('button').forEach(b => b.onclick = () => {
+  $('sizes').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  size = b.textContent; $('add').disabled = false; $('add').querySelector('span').textContent = 'Add to cart';
+});
+$('add').onclick = () => { Bag.add(p.id, p.colours[0][0], size); openDrawer('bag'); };
 $('bagBtn').onclick = () => openDrawer('bag');
-$('add').onclick = () => { const p = PRODUCTS[cur]; Bag.add(p.id, p.colours[colour][0], size); openDrawer(); };
-$('wish').onclick = () => { const on = Saved.toggle(PRODUCTS[cur].id); $('msg').textContent = on ? 'Saved. Find it under the heart at the top.' : 'Removed from saved.'; };
-$('savedBtn').onclick = () => openDrawer('saved');
-function syncHearts() {
-  if (PRODUCTS[cur]) $('wish').setAttribute('aria-pressed', Saved.has(PRODUCTS[cur].id));
-  document.querySelectorAll('[data-heart]').forEach(b => b.setAttribute('aria-pressed', Saved.has(b.dataset.heart)));
-}
-document.addEventListener('saved-change', syncHearts);
-
-// Catalogue of every piece; a piece's page opens at #its-id, so back returns to the catalogue.
-$('grid').innerHTML = PRODUCTS.map(p => `<a class="card" role="listitem" href="#${p.id}">
-  <div class="ph">${p.tag ? `<span class="tag">${p.tag}</span>` : ''}<button class="heart" data-heart="${p.id}" aria-label="Save ${p.name}" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button>${tee(p, p.colours[0][1])}</div>
-  <p>${p.name}</p><p class="cp">${rupees(p.price)}</p>
-  <div class="cdots">${p.colours.map(c => `<i style="background:${c[1]}" title="${c[0]}"></i>`).join('')}</div></a>`).join('');
-function route() {
-  const i = PRODUCTS.findIndex(p => '#' + p.id === location.hash);
-  const onProduct = i >= 0;
-  $('catalogue').hidden = onProduct; $('product').hidden = !onProduct; $('picks').hidden = !onProduct;
-  if (onProduct) show(i);
-  syncHearts();
-  scrollTo({ top: 0 });
-}
-$('grid').querySelectorAll('[data-heart]').forEach(b => b.onclick = e => { e.preventDefault(); e.stopPropagation(); Saved.toggle(b.dataset.heart); });
-addEventListener('hashchange', route);
-route();
+showImg(0);
 </script>
 </body>
 </html>
