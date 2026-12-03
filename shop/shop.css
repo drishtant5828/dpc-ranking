@@ -246,3 +246,9 @@ footer{border-top:1px solid var(--line);padding:48px 0 calc(32px + env(safe-area
 .heart[aria-pressed="true"] svg{fill:#b8423a;stroke:#b8423a}
 .btn-mini{display:inline-flex;align-items:center;margin-top:8px;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:13px}
 .lname{display:block}
+/* league branding */
+.logo{display:inline-flex;align-items:center;gap:10px;font-size:20px}
+.logo .crest{width:36px;height:36px;border-radius:50%;object-fit:cover;flex:none}
+@media(max-width:380px){.logo{font-size:18px}.logo .crest{width:32px;height:32px}}
+.logo{white-space:nowrap}
+@media(max-width:520px){.logo{font-size:18px;gap:8px}.logo .crest{width:32px;height:32px}.icons{gap:0}}
