@@ -12,7 +12,16 @@ const SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
 const STOCK = { XS: 0, S: 12, M: 16, L: 20, XL: 0, XXL: 1 };
 const SHIPPING = { courier: 0, freeOver: 0 };
 // Payment happens on this Razorpay Payment Page after the details are saved to Supabase.
-const PAY_LINK = 'https://pages.razorpay.com/pl_U7YPmkD38DOIpa/view';
+const PAY_LINK = 'https://rzp.io/rzp/bDoKifH';
+// One Razorpay link per order total (fill these in as the links arrive). A total with no link uses PAY_LINK.
+const PAY_LINKS = {
+  2000: 'https://rzp.io/rzp/bDoKifH',
+  4000: '',
+  6000: '',
+  8000: '',
+  10000: '',
+};
+const payLinkFor = total => PAY_LINKS[total] || PAY_LINK;
 const rupees = n => '₹' + n.toLocaleString('en-IN');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const lum = hex => { const n = parseInt(hex.slice(1), 16); return ((n >> 16) * .299 + (n >> 8 & 255) * .587 + (n & 255) * .114) / 255; };

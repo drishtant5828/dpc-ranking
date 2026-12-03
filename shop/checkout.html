@@ -37,7 +37,7 @@
   </div>
 </div>
 
-<script src="shop.js?v=10"></script>
+<script src="shop.js?v=11"></script>
 <script>
 const $ = id => document.getElementById(id);
 const main = $('main');
@@ -162,7 +162,7 @@ async function saveAndPay(form, t) {
   if (!saved) window.DPC?.report?.('Shop: merch order not saved', new Error(ref));
   try { localStorage.setItem('dpcShopLastOrder', JSON.stringify(row)); } catch (e) {}
   btn.innerHTML = '<span class="spin"></span> Taking you to Razorpay';
-  location.href = PAY_LINK;
+  location.href = payLinkFor(t.total);
 }
 
 function renderPay(o) {
