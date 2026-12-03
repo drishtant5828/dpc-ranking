@@ -456,7 +456,7 @@ body.menu::after{content:"";position:fixed;inset:calc(68px + env(safe-area-inset
 @media(min-width:1160px){body.menu::after{display:none}}
 
 /* Merch banner */
-#merch{border-top:0;padding-top:0}
+#merch{border-top:0}
 .merch{display:grid;border-radius:var(--r);overflow:hidden;background:var(--green);color:#f8f4ea;text-decoration:none;transition:transform .3s var(--ease)}
 .merch:hover{transform:translateY(-2px)}
 .merch-copy{padding:clamp(28px,5vw,56px);display:flex;flex-direction:column;align-items:flex-start;gap:14px;justify-content:center}
