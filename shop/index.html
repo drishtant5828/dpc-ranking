@@ -4,258 +4,277 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Shop | Delhi Padel Collective</title>
-<meta name="description" content="Delhi Padel Collective merch. Drop 01: tees, sweatshirts and court pieces.">
-<meta name="theme-color" content="#efedea">
+<meta name="description" content="Delhi Padel Collective merch. Drop 01: tees made for the court and worn off it.">
+<meta name="theme-color" content="#f5f2ec">
 <!-- Garment base photo: Unsplash photo-1778671394516-8270eac13c42 (Unsplash licence, free for commercial use). Replace img/tee.png with real DPC merch shots. -->
 <link rel="icon" href="../logo.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* Clothing-rail shop: pieces hang side-on; hover turns one to face you, click opens it on its own. */
 @font-face{font-family:'Berling';src:url('../Berling Bold.otf') format('opentype');font-weight:700;font-display:swap}
-:root{--ink:#1b1b19;--ink-2:#6a665f;--ink-3:#9a958c;--wall:#efedea;--line:#dcd8d1;--band:#2e4e8e;--ease:cubic-bezier(.2,.8,.2,1)}
+:root{--bg:#f5f2ec;--card:#ece7de;--ink:#1c1c1a;--ink-2:#5f5b54;--ink-3:#9a958c;--line:#ddd7cc;--accent:#2e4e8e;--r:10px;--pad:clamp(16px,4vw,48px);--ease:cubic-bezier(.2,.8,.2,1)}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%}
-body{background:var(--wall);color:var(--ink);font:400 14px/1.5 Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
-button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.55 Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
-:focus-visible{outline:2px solid var(--band);outline-offset:3px;border-radius:4px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+img{display:block;max-width:100%}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 var(--pad)}
+.serif{font-family:'Berling',Georgia,serif;font-weight:700;letter-spacing:-.01em}
 
-.page{min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;background:
-  radial-gradient(120% 70% at 50% 38%,#f7f6f3 0%,var(--wall) 55%,#e4e1dc 100%)}
-header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:18px clamp(16px,4vw,40px)}
-header nav{display:flex;gap:20px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2)}
-header nav a{min-height:44px;display:inline-flex;align-items:center}
-header nav a:hover{color:var(--ink)}
-.logo{font-family:'Berling',Georgia,serif;font-size:clamp(18px,2.2vw,24px);letter-spacing:-.01em;text-align:center}
-.logo small{display:block;font:500 9px/1 Inter,sans-serif;letter-spacing:.32em;text-transform:uppercase;color:var(--ink-3);margin-top:5px}
-.bag{justify-self:end;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);min-height:44px;display:inline-flex;align-items:center}
+/* header */
+header{position:sticky;top:0;z-index:20;background:rgba(245,242,236,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:16px;height:68px}
+.logo{font-size:22px}
+.hd nav{display:none;gap:28px;font-size:14px;color:var(--ink-2)}
+.hd nav a:hover{color:var(--ink)}
+.icons{display:flex;gap:6px}
+.icon{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;position:relative}
+.icon:hover{background:var(--card)}
+.icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6}
+.count{position:absolute;top:6px;right:5px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--ink);color:#fff;font-size:10px;display:grid;place-items:center}
+.count:empty{display:none}
+@media(min-width:860px){.hd nav{display:flex}}
 
-/* stage */
-main{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 0 28px}
-.stage{position:relative;width:min(1100px,100%);height:min(62svh,520px);min-height:380px}
-.rail{position:absolute;left:clamp(12px,6vw,70px);right:clamp(12px,6vw,70px);top:44px;height:9px;border-radius:5px;
-  background:linear-gradient(180deg,#f4f4f4 0%,#c8c8c8 30%,#8b8b8b 70%,#bdbdbd 100%);box-shadow:0 6px 10px -4px rgba(0,0,0,.25);z-index:3}
-.rail::before,.rail::after{content:"";position:absolute;top:-8px;width:14px;height:24px;border-radius:4px;background:linear-gradient(90deg,#9a9a9a,#e3e3e3 45%,#8e8e8e)}
-.rail::before{left:-10px}.rail::after{right:-10px}
-.rail i{position:absolute;top:-44px;width:6px;height:44px;background:linear-gradient(90deg,#9a9a9a,#e3e3e3 45%,#8e8e8e)}
-.rail i:first-child{left:6px}.rail i:last-child{right:6px}
+/* product */
+.product{display:grid;gap:28px;padding:12px 0 72px}
+@media(min-width:860px){.product{grid-template-columns:1.15fr 1fr;gap:56px;align-items:center;padding:24px 0 96px}}
+.gallery{position:relative;background:var(--card);border-radius:var(--r);aspect-ratio:1/1.08;display:grid;place-items:center;overflow:hidden}
+.gallery .tee{width:72%}
+.dots{position:absolute;right:16px;top:50%;transform:translateY(-50%);display:grid;gap:8px}
+.dots button{width:8px;height:8px;border-radius:50%;background:var(--ink-3);opacity:.45}
+.dots button[aria-current="true"]{opacity:1;background:var(--ink)}
+.badge{display:inline-block;background:var(--card);border-radius:999px;padding:3px 10px;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.info h1{font-size:clamp(28px,3.4vw,40px);line-height:1.1;margin-top:14px}
+.price{font-size:20px;margin-top:8px}
+.desc{color:var(--ink-2);margin-top:16px;max-width:34em}
+.lbl{font-size:13px;font-weight:600;margin:24px 0 10px}
+.lbl span{font-weight:400;color:var(--ink-2)}
+.swatches{display:flex;gap:10px}
+.swatches button{width:30px;height:30px;border-radius:50%;border:1px solid rgba(0,0,0,.12);box-shadow:0 0 0 3px var(--bg);transition:box-shadow .15s}
+.swatches button[aria-pressed="true"]{box-shadow:0 0 0 3px var(--bg),0 0 0 4.5px var(--ink)}
+.sizes{display:flex;gap:8px;flex-wrap:wrap}
+.sizes button{min-width:52px;min-height:44px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:14px;transition:border-color .15s,background .15s}
+.sizes button:hover{border-color:var(--ink-3)}
+.sizes button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.buy{display:flex;gap:10px;margin-top:26px}
+.add{flex:1;min-height:54px;border-radius:10px;background:var(--ink);color:#fff;font-weight:500;display:flex;align-items:center;justify-content:center;gap:10px;transition:opacity .15s}
+.add svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6}
+.add:disabled{opacity:.45;cursor:default}
+.wish{width:54px;height:54px;border:1px solid var(--line);border-radius:10px;display:grid;place-items:center;background:#fff}
+.wish svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6}
+.wish[aria-pressed="true"] svg{fill:#b8423a;stroke:#b8423a}
+.msg{min-height:22px;margin-top:10px;font-size:13px;color:var(--ink-2)}
+.perks{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:22px;padding-top:22px;border-top:1px solid var(--line)}
+.perk{display:flex;gap:10px;align-items:flex-start;font-size:12px;line-height:1.35;color:var(--ink-2)}
+.perk b{display:block;color:var(--ink);font-weight:600}
+.perk svg{width:22px;height:22px;flex:none;fill:none;stroke:var(--ink);stroke-width:1.5}
+@media(max-width:520px){.perks{grid-template-columns:1fr}}
 
-.rack{--fw:min(260px,32vw);position:absolute;left:0;right:0;top:38px;bottom:0;display:flex;justify-content:center;z-index:2}
-.piece{position:relative;flex:none;width:var(--side,min(62px,calc((100vw - min(260px,32vw) - 100px) / 9)));height:100%;transition:width .5s var(--ease),opacity .4s;outline:none}
-.piece .g{position:absolute;top:0;left:50%;width:var(--fw);margin-left:calc(var(--fw) / -2);transform-origin:50% 6%;
-  transform:perspective(900px) rotateY(76deg);transition:transform .6s var(--ease),filter .4s;filter:drop-shadow(-8px 14px 10px rgba(0,0,0,.16))}
-/* photographed tee, layered */
+/* tee (photo, dyed, printed) */
 .tee{position:relative;container-type:inline-size;aspect-ratio:717/900;isolation:isolate}
 .tee>img{position:absolute;inset:0;width:100%;height:100%;user-select:none;-webkit-user-drag:none}
 .tee>img.base{clip-path:inset(2.6% 0 0 0)}
 .tee .tint,.tee .print{position:absolute;inset:0;-webkit-mask:url(img/tee-body.png) center/100% 100% no-repeat;mask:url(img/tee-body.png) center/100% 100% no-repeat}
-.tee .tint{background:var(--tint);mix-blend-mode:multiply}
+.tee .tint{background:var(--tint);mix-blend-mode:multiply;transition:background .35s}
 .tee .shade{mix-blend-mode:multiply;opacity:.85}
 .tee.dark .shade{mix-blend-mode:overlay;filter:contrast(1.9);opacity:.5}
 .ptext{position:absolute;left:0;right:0;text-align:center;font:600 1em/1.02 Inter,Arial,sans-serif;letter-spacing:.12em;display:flex;flex-direction:column;align-items:center}
 .ptext.serif{font-family:'Berling',Georgia,serif;font-weight:700;letter-spacing:0;line-height:.98}
 .tee:not(.dark) .ptext,.tee:not(.dark) .pcrest{mix-blend-mode:multiply}
 .plogo{position:absolute;left:50%;transform:translateX(-50%);height:auto}
-.plogo.left{left:58%;transform:none}
 .pcrest{position:absolute;left:50%;transform:translateX(-50%);aspect-ratio:1;border-radius:50%;object-fit:cover}
-.piece.front{width:var(--fw)}
-.rack.dim .piece:not(.front){width:min(var(--side,62px),calc((100vw - var(--fw) - 60px) / 9))}
-main.focusing .caption,main.focusing #pill,main.focusing .stage{visibility:hidden}
-.piece.front .g{transform:perspective(900px) rotateY(0deg);filter:drop-shadow(0 18px 18px rgba(0,0,0,.18))}
-.rack.dim .piece:not(.front){opacity:.55}
-.piece.in{animation:slide .9s var(--ease) both}
-@keyframes slide{from{transform:translateX(60vw);opacity:0}to{transform:none;opacity:1}}
-.piece.front .g{animation:sway 1.6s var(--ease)}
-@keyframes sway{0%{rotate:0deg}30%{rotate:1.6deg}60%{rotate:-.9deg}100%{rotate:0deg}}
 
-.caption{height:44px;text-align:center;margin-top:-4px}
-.caption .nm{font-family:'Berling',Georgia,serif;font-size:17px}
-.caption .pr{font-size:12px;color:var(--ink-2);letter-spacing:.04em}
-.caption .hint{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
-.pill{margin-top:16px;min-height:44px;padding:0 22px;border:1px solid var(--ink);border-radius:999px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;display:inline-flex;align-items:center;gap:8px;transition:background .2s,color .2s}
-.pill:hover{background:var(--ink);color:#fff}
+/* top picks */
+.picks{padding-bottom:80px}
+.picks-head{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:22px}
+.picks h2{font-size:clamp(24px,2.6vw,32px);margin-top:10px}
+.arrows{display:flex;gap:8px}
+.arrows button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;background:#fff}
+.arrows button:hover{border-color:var(--ink)}
+.row{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 4 * 16px) / 5);gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:4px}
+.row::-webkit-scrollbar{display:none}
+@media(max-width:900px){.row{grid-auto-columns:calc((100% - 16px) / 2.3)}}
+.card{scroll-snap-align:start;text-align:left;display:block;width:100%}
+.card .ph{position:relative;background:var(--card);border-radius:var(--r);aspect-ratio:1/1.1;display:grid;place-items:center;overflow:hidden;transition:transform .3s var(--ease)}
+.card:hover .ph{transform:translateY(-3px)}
+.card .ph .tee{width:78%}
+.card .tag{position:absolute;top:10px;left:10px;background:var(--ink);color:#fff;font-size:10px;padding:2px 8px;border-radius:999px}
+.card.on .ph{box-shadow:0 0 0 1.5px var(--ink)}
+.card p{margin-top:10px;font-size:14px}
+.card .cp{color:var(--ink-2);font-size:13px;margin-top:2px}
+.card .cdots{display:flex;gap:6px;margin-top:8px}
+.card .cdots i{width:12px;height:12px;border-radius:50%;border:1px solid rgba(0,0,0,.12)}
 
-/* focus view */
-.focus{position:absolute;inset:0;z-index:5;display:grid;grid-template-columns:auto 1fr auto;align-items:center;justify-items:center;padding:0 clamp(8px,3vw,40px);
-  background:radial-gradient(90% 80% at 50% 40%,rgba(247,246,243,.97),rgba(239,237,234,.97));opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s}
-.focus.on{opacity:1;visibility:visible}
-.focus .big{display:flex;flex-direction:column;align-items:center;text-align:center;transform:translateY(12px);transition:transform .5s var(--ease)}
-.focus.on .big{transform:none}
-.focus .big .g{width:min(290px,60vw,40svh);filter:drop-shadow(0 22px 22px rgba(0,0,0,.18))}
-.focus .count{font-size:11px;letter-spacing:.2em;color:var(--ink-3);margin-top:6px}
-.focus h1{font-family:'Berling',Georgia,serif;font-weight:700;font-size:clamp(22px,3vw,30px);line-height:1.15;margin-top:4px}
-.focus .pr{color:var(--ink-2);margin-top:2px}
-.sizes{display:flex;gap:6px;margin-top:14px}
-.sizes button{min-width:44px;min-height:40px;border:1px solid var(--line);border-radius:6px;background:#fff;font-size:12px;transition:border-color .15s,background .15s}
-.sizes button[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:#fff}
-.add{margin-top:12px;min-height:46px;padding:0 28px;border-radius:999px;background:var(--ink);color:#fff;font-size:12px;letter-spacing:.14em;text-transform:uppercase}
-.add:disabled{opacity:.4;cursor:default}
-.note{font-size:12px;color:var(--ink-2);margin-top:10px;min-height:18px}
-.nav-btn{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:18px;display:grid;place-items:center;transition:border-color .15s}
-.nav-btn:hover{border-color:var(--ink)}
-.close{position:absolute;top:10px;right:clamp(10px,3vw,36px);min-height:44px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2)}
-.close:hover{color:var(--ink)}
+/* banner */
+.banner{position:relative;border-radius:var(--r);overflow:hidden;min-height:340px;display:flex;align-items:flex-end;color:#f5f2ec;margin-bottom:80px}
+.banner img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 35%}
+.banner::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,24,20,.82) 0%,rgba(20,24,20,.45) 50%,rgba(20,24,20,.05) 100%)}
+.banner .in{position:relative;z-index:1;padding:clamp(24px,5vw,56px);max-width:560px}
+.banner .k{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#d9d3c6}
+.banner h2{font-size:clamp(30px,4vw,48px);line-height:1.05;margin-top:12px}
+.banner p{margin-top:12px;color:#e3ddd0}
+.pill{display:inline-flex;align-items:center;gap:10px;margin-top:22px;min-height:46px;padding:0 22px;border-radius:999px;background:#f5f2ec;color:var(--ink);font-size:14px;font-weight:500}
 
-/* marquee band */
-.band{background:var(--band);color:#e7ecf6;font-size:11px;letter-spacing:.18em;text-transform:uppercase;white-space:nowrap;overflow:hidden;padding:9px 0}
-.band div{display:inline-block;animation:mq 30s linear infinite}
-.band span{margin:0 22px}
-@keyframes mq{to{transform:translateX(-50%)}}
-
-@media(max-width:760px){
-  header{grid-template-columns:auto 1fr auto}
-  header nav a:nth-child(2){display:none}
-  .stage{height:min(56svh,460px);min-height:340px}
-  .piece{--side:calc((100vw - 96px) / 10)}
-  .rack{--fw:190px;left:-26px;right:26px}
-  .focus{grid-template-columns:1fr;padding-top:36px}
-  .focus .nav-btn{position:absolute;top:44%}
-  .focus .nav-btn.prev{left:8px}.focus .nav-btn.next{right:8px}
-}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* footer */
+footer{border-top:1px solid var(--line);padding:48px 0 calc(32px + env(safe-area-inset-bottom,0px))}
+.ft{display:grid;gap:32px}
+@media(min-width:860px){.ft{grid-template-columns:1.3fr 1fr 1fr 1.5fr}}
+.ft h3{font-size:14px;font-weight:600;margin-bottom:12px}
+.ft ul{list-style:none;display:grid;gap:8px;font-size:14px;color:var(--ink-2)}
+.ft ul a:hover{color:var(--ink)}
+.news{display:flex;margin-top:12px;border:1px solid var(--line);border-radius:10px;background:#fff;overflow:hidden}
+.news input{flex:1;min-width:0;border:0;padding:0 14px;min-height:48px;font:inherit;background:none;outline:0}
+.news button{width:48px;background:var(--ink);color:#fff;font-size:18px}
+.sr{position:absolute;left:-9999px}
+.fine{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:40px;font-size:12px;color:var(--ink-3)}
+.socials{display:flex;gap:4px;margin-top:14px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<div class="page">
-  <header>
-    <nav aria-label="Shop"><a href="#" id="allBtn">Shop all</a><a href="../">Community</a></nav>
-    <a class="logo" href="../">//PadelCollective<small>Drop 01</small></a>
-    <button class="bag" id="bagBtn" aria-live="polite">Bag (0)</button>
-  </header>
-
-  <main>
-    <div class="stage" id="stage">
-      <div class="rail"><i></i><i></i></div>
-      <div class="rack" id="rack" role="list" aria-label="Drop 01 on the rail"></div>
+<header>
+  <div class="wrap hd">
+    <a class="logo serif" href="../">//PadelCollective</a>
+    <nav aria-label="Shop"><a href="#top">Shop</a><a href="#picks">Drop 01</a><a href="#size">Sizing</a><a href="../">Community</a></nav>
+    <div class="icons">
+      <button class="icon" aria-label="Browse the drop" id="searchBtn"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
+      <button class="icon" aria-label="Bag" id="bagBtn"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="count" id="bagCount"></span></button>
     </div>
-    <div class="caption" id="caption" aria-live="polite"></div>
-    <a class="pill" id="pill" href="https://www.instagram.com/delhipadelcollective/" target="_blank" rel="noopener">Get notified for Drop 01 →</a>
-    <div class="focus" id="focus" role="dialog" aria-modal="true" aria-labelledby="fName">
-      <button class="nav-btn prev" id="prev" aria-label="Previous piece">←</button>
-      <div class="big">
-        <div class="g" id="fArt"></div>
-        <p class="count" id="fCount"></p>
-        <h1 id="fName"></h1>
-        <p class="pr" id="fPrice"></p>
-        <div class="sizes" id="sizes" role="group" aria-label="Size"></div>
-        <button class="add" id="add" disabled>Select a size</button>
-        <p class="note" id="note"></p>
+  </div>
+</header>
+
+<main id="top">
+  <section class="wrap product">
+    <div class="gallery" id="gallery" aria-live="polite"></div>
+    <div class="info">
+      <span class="badge" id="pBadge">New</span>
+      <h1 class="serif" id="pName"></h1>
+      <p class="price" id="pPrice"></p>
+      <p class="desc" id="pDesc"></p>
+      <p class="lbl">Colour: <span id="pColour"></span></p>
+      <div class="swatches" id="swatches" role="group" aria-label="Colour"></div>
+      <p class="lbl" id="size">Size</p>
+      <div class="sizes" id="sizes" role="group" aria-label="Size"></div>
+      <div class="buy">
+        <button class="add" id="add" disabled><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span>Select a size</span></button>
+        <button class="wish" id="wish" aria-label="Save for later" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button>
       </div>
-      <button class="nav-btn next" id="next" aria-label="Next piece">→</button>
-      <button class="close" id="close">Back to rail ×</button>
+      <p class="msg" id="msg" role="status"></p>
+      <div class="perks">
+        <div class="perk"><svg viewBox="0 0 24 24"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg><span><b>Free pickup</b>at any DPC event</span></div>
+        <div class="perk"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg><span><b>Easy exchange</b>wrong size? swap it</span></div>
+        <div class="perk"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg><span><b>Secure payment</b>UPI and cards</span></div>
+      </div>
     </div>
-  </main>
+  </section>
 
-  <div class="band" aria-hidden="true"><div id="bandText"></div></div>
-</div>
+  <section class="wrap picks" id="picks">
+    <div class="picks-head">
+      <div><span class="badge">Drop 01</span><h2 class="serif">/ The drop</h2></div>
+      <div class="arrows"><button aria-label="Scroll back" id="rowPrev">←</button><button aria-label="Scroll forward" id="rowNext">→</button></div>
+    </div>
+    <div class="row" id="row" role="list"></div>
+  </section>
+
+  <section class="wrap">
+    <div class="banner">
+      <img src="../img/court.jpg" alt="Two DPC players high-five across the net" loading="lazy">
+      <div class="in">
+        <p class="k">Drop 01 · Delhi</p>
+        <h2 class="serif">Made for the court.<br>Worn off it.</h2>
+        <p>Pieces from Delhi's padel community, for the people who play in it.</p>
+        <a class="pill" href="#picks">Shop the drop →</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="ft">
+      <div><a class="logo serif" href="../">//PadelCollective</a><p style="color:var(--ink-2);margin-top:8px;font-size:14px">Delhi's padel community.</p>
+        <div class="socials"><a class="icon" href="https://www.instagram.com/delhipadelcollective/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8"/></svg></a></div></div>
+      <div><h3>Shop</h3><ul><li><a href="#picks">All pieces</a></li><li><a href="#picks">Drop 01</a></li><li><a href="#picks">Tees</a></li></ul></div>
+      <div><h3>Help</h3><ul><li><a href="#size">Sizing</a></li><li><a href="#top">Pickup and delivery</a></li><li><a href="#top">Exchanges</a></li></ul></div>
+      <div><h3>Next drop</h3><p style="color:var(--ink-2);font-size:14px">Be the first to know when new pieces land.</p>
+        <form class="news" id="news"><label class="sr" for="em">Email</label><input id="em" type="email" placeholder="Your email address" required><button aria-label="Join the list">→</button></form></div>
+    </div>
+    <div class="fine"><span>© 2026 Rebound Rally Pvt Ltd · Delhi Padel Collective</span><span>Prices include GST</span></div>
+  </div>
+</footer>
 
 <script>
-// Drop 01. Names, prices and sizes are placeholders until the real line-up is confirmed.
-const PIECES = [
-  { name: 'Wordmark Tee', price: 1499, color: '#ffffff', print: { type: 'logo', y: 30, w: 34 } },
-  { name: 'Delhi Court Tee', price: 1499, color: '#1e1e1c', print: { type: 'text', lines: ['DELHI', 'PADEL', 'COLLECTIVE'], size: 6.2, y: 30, ink: '#ece6d8' } },
-  { name: 'Sunday Club Tee', price: 1599, color: '#2c4636', print: { type: 'text', lines: ['Sunday', 'Club', '— 7 am —'], size: 7.4, y: 28, ink: '#ebe4d2', serif: true } },
-  { name: 'Made For Court Tee', price: 1599, color: '#f7f4ec', print: { type: 'text', lines: ['Made', 'for the', 'Court'], size: 8.4, y: 27, ink: '#2e4e8e', serif: true } },
-  { name: 'Double Slash Tee', price: 1499, color: '#34558f', print: { type: 'text', lines: ['//'], size: 22, y: 26, ink: '#f2eee6', serif: true } },
-  { name: 'Est. Delhi Tee', price: 1499, color: '#d9ccb2', print: { type: 'text', lines: ['EST.', 'DELHI', 'MMXXVI'], size: 5.6, y: 31, ink: '#2b2a26' } },
-  { name: 'League Crest Tee', price: 1699, color: '#ffffff', print: { type: 'crest', y: 27, w: 26 } },
-  { name: 'Padel Tee · Grey', price: 1499, color: '#9a9c9c', print: { type: 'text', lines: ['PADEL'], size: 9.5, y: 33, ink: '#f4f2ee' } },
-  { name: 'Smash Tee', price: 1599, color: '#b8643c', print: { type: 'text', lines: ['SMASH', 'CLUB'], size: 7.4, y: 31, ink: '#f6efe6' } },
-  { name: 'Small Logo Tee', price: 1399, color: '#3a3c40', print: { type: 'logo', y: 27, w: 17, light: true, left: true } },
+// Drop 01. Names, prices, colours and descriptions are placeholders until the real line-up is confirmed.
+const PRODUCTS = [
+  { name: 'Wordmark Tee', price: 1499, tag: 'New', desc: 'Heavyweight cotton with the Delhi//PadelCollective wordmark across the chest. Cut for the court, easy enough for after.', colours: [['Ivory','#ffffff'],['Black','#1e1e1c'],['Forest','#2c4636']], print: { type: 'logo', y: 30, w: 34 } },
+  { name: 'Delhi Court Tee', price: 1499, tag: 'Popular', desc: 'Stacked DELHI PADEL COLLECTIVE type on the chest. The one you will see on every court in the city.', colours: [['Black','#1e1e1c'],['Navy','#34558f'],['Ivory','#ffffff']], print: { type: 'text', lines: ['DELHI','PADEL','COLLECTIVE'], size: 6.2, y: 30 } },
+  { name: 'Sunday Club Tee', price: 1599, desc: 'For the 7 am regulars. Serif chest print on a soft, washed cotton.', colours: [['Forest','#2c4636'],['Sand','#d9ccb2'],['Ivory','#ffffff']], print: { type: 'text', lines: ['Sunday','Club','— 7 am —'], size: 7.4, y: 28, serif: true } },
+  { name: 'League Crest Tee', price: 1699, tag: 'DPL', desc: 'The Delhi Padel League crest on the chest. Made to mark Season One.', colours: [['White','#ffffff'],['Sand','#d9ccb2']], print: { type: 'crest', y: 27, w: 26 } },
+  { name: 'Smash Tee', price: 1599, desc: 'SMASH CLUB in bold block letters. Loud on purpose.', colours: [['Clay','#b8643c'],['Black','#1e1e1c'],['Grey','#9a9c9c']], print: { type: 'text', lines: ['SMASH','CLUB'], size: 7.4, y: 31 } },
+  { name: 'Double Slash Tee', price: 1499, desc: 'Just the // from the logo, big. The quietest way to say you play.', colours: [['Navy','#34558f'],['Ivory','#ffffff'],['Black','#1e1e1c']], print: { type: 'text', lines: ['//'], size: 22, y: 26, serif: true } },
 ];
-const SIZES = ['S', 'M', 'L', 'XL'];
+const SIZES = ['S', 'M', 'L', 'XL', 'XXL'];
 const rupees = n => '₹' + n.toLocaleString('en-IN');
+const lum = hex => { const n = parseInt(hex.slice(1), 16); return ((n >> 16) * .299 + (n >> 8 & 255) * .587 + (n & 255) * .114) / 255; };
 
-// One garment: a real photographed tee (Unsplash, free licence), dyed with a colour layer,
-// the DPC print on the chest, then the photo's own shading laid back over it so the print follows the folds.
-function garment(p) {
-  const dark = luminance(p.color) < .45;
-  const pr = p.print;
+// A real photographed tee, dyed with a colour layer, the print on the chest, the photo's shading laid back over it.
+function tee(p, hex) {
+  const dark = lum(hex) < .45, pr = p.print, ink = dark ? '#efe9dc' : '#1f2a44';
   let art = '';
-  if (pr.type === 'text') {
-    art = `<div class="ptext${pr.serif ? ' serif' : ''}" style="color:${pr.ink};font-size:${pr.size}cqw;top:${pr.y}%">${pr.lines.map(t => `<span>${t}</span>`).join('')}</div>`;
-  } else if (pr.type === 'logo') {
-    art = `<img class="plogo${pr.left ? ' left' : ''}" src="../dpc-logo.svg" alt="" style="width:${pr.w}%;top:${pr.y}%;${dark || pr.light ? 'filter:invert(1) brightness(1.6)' : ''}">`;
-  } else if (pr.type === 'crest') {
-    art = `<img class="pcrest" src="../img/crest.jpg" alt="" style="width:${pr.w}%;top:${pr.y}%">`;
-  }
-  return `<div class="tee${dark ? ' dark' : ''}" style="--tint:${p.color}">
-    <img class="base" src="img/tee.png" alt="" draggable="false">
-    <span class="tint"></span>
-    <div class="print">${art}</div>
-    <img class="shade" src="img/tee-body.png" alt="" draggable="false">
-  </div>`;
+  if (pr.type === 'text') art = `<div class="ptext${pr.serif ? ' serif' : ''}" style="color:${ink};font-size:${pr.size}cqw;top:${pr.y}%">${pr.lines.map(t => `<span>${t}</span>`).join('')}</div>`;
+  if (pr.type === 'logo') art = `<img class="plogo" src="../dpc-logo.svg" alt="" style="width:${pr.w}%;top:${pr.y}%;${dark ? 'filter:invert(1) brightness(1.6)' : ''}">`;
+  if (pr.type === 'crest') art = `<img class="pcrest" src="../img/crest.jpg" alt="" style="width:${pr.w}%;top:${pr.y}%">`;
+  return `<div class="tee${dark ? ' dark' : ''}" style="--tint:${hex}"><img class="base" src="img/tee.png" alt=""><span class="tint"></span><div class="print">${art}</div><img class="shade" src="img/tee-body.png" alt=""></div>`;
 }
-function luminance(hex) { const n = parseInt(hex.slice(1), 16); return ((n >> 16) * .299 + (n >> 8 & 255) * .587 + (n & 255) * .114) / 255; }
-function shade(hex, f) { const n = parseInt(hex.slice(1), 16); const c = s => Math.max(0, Math.min(255, Math.round(s + (f < 0 ? s : 255 - s) * f))); return `rgb(${c(n >> 16)},${c(n >> 8 & 255)},${c(n & 255)})`; }
 
-const rack = document.getElementById('rack'), caption = document.getElementById('caption');
-const HINT = `<p class="hint">${matchMedia('(hover: hover)').matches ? 'Hover a piece · click to see it' : 'Tap a piece to see it'}</p>`;
-caption.innerHTML = HINT;
-const focus = document.getElementById('focus');
-let current = -1, size = null, bag = 0;
+let cur = 0, colour = 0, size = null;
+const bag = [];
+const $ = id => document.getElementById(id);
 
-PIECES.forEach((p, i) => {
-  const el = document.createElement('button');
-  el.className = 'piece in';
-  el.style.animationDelay = (i * 70) + 'ms';
-  el.setAttribute('role', 'listitem');
-  el.setAttribute('aria-label', `${p.name}, ${rupees(p.price)}`);
-  el.innerHTML = `<div class="g">${garment(p)}</div>`;
-  const show = () => { [...rack.children].forEach(c => c.classList.toggle('front', c === el)); rack.classList.add('dim'); caption.innerHTML = `<p class="nm">${p.name}</p><p class="pr">${rupees(p.price)}</p>`; };
-  const hide = () => { el.classList.remove('front'); rack.classList.remove('dim'); caption.innerHTML = HINT; };
-  el.addEventListener('mouseenter', show);
-  el.addEventListener('focus', show);
-  el.addEventListener('mouseleave', hide);
-  el.addEventListener('blur', hide);
-  el.addEventListener('click', () => open(i));
-  rack.appendChild(el);
-});
-
-function open(i) {
-  current = (i + PIECES.length) % PIECES.length;
-  const p = PIECES[current];
-  document.getElementById('fArt').innerHTML = garment(p);
-  document.getElementById('fCount').textContent = String(current + 1).padStart(2, '0') + ' / ' + String(PIECES.length).padStart(2, '0');
-  document.getElementById('fName').textContent = p.name;
-  document.getElementById('fPrice').textContent = rupees(p.price);
-  size = null;
-  document.getElementById('sizes').innerHTML = SIZES.map(s => `<button aria-pressed="false">${s}</button>`).join('');
-  const add = document.getElementById('add'); add.disabled = true; add.textContent = 'Select a size';
-  document.getElementById('note').textContent = '';
-  if (!focus.classList.contains('on')) { focus.classList.add('on'); focus.parentNode.classList.add('focusing'); document.getElementById('close').focus({ preventScroll: true }); }
+function show(i, keepColour) {
+  cur = i; if (!keepColour) colour = 0; size = null;
+  const p = PRODUCTS[i], [cName, hex] = p.colours[colour];
+  $('gallery').innerHTML = tee(p, hex) + `<div class="dots">${p.colours.map((c, k) => `<button aria-label="${c[0]}" aria-current="${k === colour}"></button>`).join('')}</div>`;
+  $('gallery').querySelectorAll('.dots button').forEach((b, k) => b.onclick = () => { colour = k; show(cur, true); });
+  $('pBadge').textContent = p.tag || 'Drop 01';
+  $('pName').textContent = p.name;
+  $('pPrice').textContent = rupees(p.price);
+  $('pDesc').textContent = p.desc;
+  $('pColour').textContent = cName;
+  $('swatches').innerHTML = p.colours.map((c, k) => `<button style="background:${c[1]}" aria-label="${c[0]}" aria-pressed="${k === colour}"></button>`).join('');
+  $('swatches').querySelectorAll('button').forEach((b, k) => b.onclick = () => { colour = k; show(cur, true); });
+  $('sizes').innerHTML = SIZES.map(s => `<button aria-pressed="false">${s}</button>`).join('');
+  $('sizes').querySelectorAll('button').forEach(b => b.onclick = () => {
+    $('sizes').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    size = b.textContent; $('add').disabled = false; $('add').querySelector('span').textContent = 'Add to cart';
+  });
+  $('add').disabled = true; $('add').querySelector('span').textContent = 'Select a size';
+  $('msg').textContent = '';
+  document.querySelectorAll('.card').forEach((c, k) => c.classList.toggle('on', k === i));
 }
-function closeFocus() { focus.classList.remove('on'); focus.parentNode.classList.remove('focusing'); if (current >= 0) rack.children[current].focus({ preventScroll: true }); }
 
-document.getElementById('sizes').addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return;
-  [...b.parentNode.children].forEach(x => x.setAttribute('aria-pressed', x === b));
-  size = b.textContent;
-  const add = document.getElementById('add'); add.disabled = false; add.textContent = 'Add to bag';
-});
-document.getElementById('add').addEventListener('click', () => {
-  bag++; document.getElementById('bagBtn').textContent = `Bag (${bag})`;
-  document.getElementById('note').textContent = `Added: ${PIECES[current].name}, size ${size}. Checkout opens with Drop 01.`;
-});
-document.getElementById('prev').onclick = () => open(current - 1);
-document.getElementById('next').onclick = () => open(current + 1);
-document.getElementById('close').onclick = closeFocus;
-document.getElementById('allBtn').onclick = e => { e.preventDefault(); open(0); };
-addEventListener('keydown', e => {
-  if (!focus.classList.contains('on')) return;
-  if (e.key === 'Escape') closeFocus();
-  if (e.key === 'ArrowLeft') open(current - 1);
-  if (e.key === 'ArrowRight') open(current + 1);
-});
-// swipe between pieces on phones
-let sx = null;
-focus.addEventListener('touchstart', e => sx = e.touches[0].clientX, { passive: true });
-focus.addEventListener('touchend', e => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 50) open(current + (dx < 0 ? 1 : -1)); sx = null; });
+$('row').innerHTML = PRODUCTS.map((p, i) => `<button class="card" role="listitem" data-i="${i}">
+  <div class="ph">${p.tag ? `<span class="tag">${p.tag}</span>` : ''}${tee(p, p.colours[0][1])}</div>
+  <p>${p.name}</p><p class="cp">${rupees(p.price)}</p>
+  <div class="cdots">${p.colours.map(c => `<i style="background:${c[1]}"></i>`).join('')}</div></button>`).join('');
+$('row').querySelectorAll('.card').forEach(c => c.onclick = () => { show(+c.dataset.i); scrollTo({ top: 0, behavior: 'smooth' }); });
+$('rowPrev').onclick = () => $('row').scrollBy({ left: -$('row').clientWidth * .8, behavior: 'smooth' });
+$('rowNext').onclick = () => $('row').scrollBy({ left: $('row').clientWidth * .8, behavior: 'smooth' });
+$('searchBtn').onclick = () => $('picks').scrollIntoView({ behavior: 'smooth' });
 
-const band = ['Drop 01', 'Coming soon', 'Pick up at DPC events', 'Limited run', 'Made in Delhi'];
-document.getElementById('bandText').innerHTML = [...band, ...band, ...band, ...band].map(t => `<span>${t}</span>·`).join('');
+$('add').onclick = () => {
+  const p = PRODUCTS[cur];
+  bag.push({ name: p.name, colour: p.colours[colour][0], size, price: p.price });
+  $('bagCount').textContent = bag.length;
+  $('msg').textContent = `Added: ${p.name}, ${p.colours[colour][0]}, ${size}. Checkout opens with Drop 01.`;
+};
+$('bagBtn').onclick = () => { $('msg').textContent = bag.length ? `${bag.length} in your bag · ${rupees(bag.reduce((a, b) => a + b.price, 0))}. Checkout opens with Drop 01.` : 'Your bag is empty.'; };
+$('wish').onclick = e => { const b = e.currentTarget; b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); };
+$('news').onsubmit = e => { e.preventDefault(); const i = $('em'); i.value = ''; i.placeholder = "Thanks, you're on the list"; };
+
+show(0);
 </script>
 </body>
 </html>
