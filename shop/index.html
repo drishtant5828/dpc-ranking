@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="shop.css?v=10">
+<link rel="stylesheet" href="shop.css?v=11">
 </head>
 <body>
 <header>
@@ -67,7 +67,7 @@
   </div>
 </footer>
 
-<script src="shop.js?v=3"></script>
+<script src="shop.js?v=4"></script>
 <script>
 const $ = id => document.getElementById(id);
 const p = PRODUCTS[0];
@@ -75,15 +75,18 @@ let img = 0, size = null;
 
 function showImg(i) {
   img = (i + p.images.length) % p.images.length;
-  const [src, alt] = p.images[img];
-  $('pmain').innerHTML = `<img src="img/${src}" alt="${alt}" width="1080" height="1350">
+  const [src, alt, poster] = p.images[img];
+  const media = src.endsWith('.mp4')
+    ? `<video src="img/${src}" poster="img/${poster}" autoplay muted loop playsinline aria-label="${alt}"></video>`
+    : `<img src="img/${src}" alt="${alt}" width="1080" height="1350">`;
+  $('pmain').innerHTML = `${media}
     <button class="gnav prev" aria-label="Previous photo">‹</button><button class="gnav next" aria-label="Next photo">›</button>
     <span class="gcount">${img + 1} / ${p.images.length}</span>`;
   $('pmain').querySelector('.prev').onclick = () => showImg(img - 1);
   $('pmain').querySelector('.next').onclick = () => showImg(img + 1);
   $('pthumbs').querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-current', k === img));
 }
-$('pthumbs').innerHTML = p.images.map(([src, alt], k) => `<button aria-label="Photo ${k + 1}: ${alt}"><img src="img/${src}" alt="" loading="lazy"></button>`).join('');
+$('pthumbs').innerHTML = p.images.map(([src, alt, poster], k) => `<button aria-label="${k + 1}: ${alt}"${poster ? ' class="vid"' : ''}><img src="img/${poster || src}" alt="" loading="lazy"></button>`).join('');
 $('pthumbs').querySelectorAll('button').forEach((b, k) => b.onclick = () => showImg(k));
 let sx = null;
 $('pmain').addEventListener('touchstart', e => sx = e.touches[0].clientX, { passive: true });
