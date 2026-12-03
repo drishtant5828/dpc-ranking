@@ -99,7 +99,7 @@ function renderCheckout() {
       <label class="opt"><input type="radio" name="pay" value="UPI" checked><span class="ot"><b>UPI</b><small>GPay, PhonePe, Paytm or any UPI app</small></span></label>
       <label class="opt"><input type="radio" name="pay" value="Card"><span class="ot"><b>Debit or credit card</b><small>Visa, Mastercard, RuPay</small></span></label>
       <label class="opt"><input type="radio" name="pay" value="Netbanking"><span class="ot"><b>Netbanking</b><small>All major banks</small></span></label>
-      <p class="test-note"><span>⚠︎</span><span><b>Test checkout.</b> Payments aren't connected yet, so no money is taken. You'll see a test payment window instead of Razorpay.</span></p>
+      
     </section>
   </form>
 
@@ -136,8 +136,48 @@ function renderCheckout() {
       if (el.required && !el.checkValidity()) { f.classList.add('bad'); first = first || el; } else f.classList.remove('bad');
     });
     if (first) { first.focus(); first.scrollIntoView({ block: 'center', behavior: 'smooth' }); $('payMsg').textContent = 'Check the highlighted fields.'; return; }
-    openPayment(form, totals(method()));
+    startPayment(form, totals(method()));
   });
+}
+
+// Real payments: a Supabase Edge Function creates the Razorpay order (prices set on the server),
+// Razorpay's window takes the payment, a second function checks the signature and marks it paid.
+// Until those functions are deployed, the test window below stands in.
+const SB = { url: 'https://zruqzybdpniofxbcwuat.supabase.co', key: 'sb_publishable_O5kl7By_s23gMXNULck-yw_cksU-9Oy' };
+const fn = (name, body) => fetch(`${SB.url}/functions/v1/${name}`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SB.key }, body: JSON.stringify(body) });
+const loadRazorpay = () => window.Razorpay ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'https://checkout.razorpay.com/v1/checkout.js'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+
+async function startPayment(form, t) {
+  const btn = $('payBtn'), label = btn.textContent, msg = $('payMsg');
+  const address = form.elements.ship.value === 'courier' ? `${$('line1').value.trim()}, ${$('city').value.trim()} ${$('pin').value.trim()}` : '';
+  btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Starting payment';
+  const done = () => { btn.disabled = false; btn.textContent = label; };
+  let res, data;
+  try {
+    res = await fn('shop-create-order', { items: Bag.load().map(x => ({ id: x.id, size: x.size, qty: x.qty })), customer: { name: $('name').value.trim(), phone: $('phone').value.trim(), email: $('email').value.trim() }, ship: form.elements.ship.value, address });
+    data = await res.json().catch(() => ({}));
+  } catch (e) { res = null; }
+  if (!res || res.status === 404 || res.status === 401) { done(); return openPayment(form, t); }   // payments not switched on yet
+  if (!res.ok) { done(); msg.textContent = data.error || "Couldn't start the payment. Try again."; return; }
+  try { await loadRazorpay(); } catch (e) { done(); msg.textContent = "Couldn't load Razorpay. Check your connection and try again."; return; }
+  const rzp = new Razorpay({
+    key: data.key, order_id: data.order_id, amount: data.amount, currency: 'INR',
+    name: 'Delhi Padel League', description: 'The League Hoodie',
+    image: new URL('../img/crest.jpg', location.href).href,
+    prefill: { name: $('name').value.trim(), email: $('email').value.trim(), contact: $('phone').value.trim() },
+    theme: { color: '#1f5136' },
+    handler: async r => {
+      btn.innerHTML = '<span class="spin"></span> Confirming';
+      try {
+        const v = await (await fn('shop-verify-payment', r)).json();
+        if (!v.ok) throw new Error(v.error);
+        confirmOrder(form, t, { ref: v.ref || data.ref, live: true });
+      } catch (e) { done(); msg.textContent = `We received your payment but couldn't confirm it here. Please WhatsApp us with order ${data.ref}.`; }
+    },
+    modal: { ondismiss: () => { done(); msg.textContent = 'Payment cancelled. Your bag is saved.'; } },
+  });
+  rzp.on('payment.failed', () => { done(); msg.textContent = "That payment didn't go through and nothing was charged. Please try again."; });
+  rzp.open();
 }
 
 function openPayment(form, t) {
@@ -156,9 +196,9 @@ function openPayment(form, t) {
   };
 }
 
-function confirmOrder(form, t) {
+function confirmOrder(form, t, real) {
   const order = {
-    id: 'DPC-' + Math.random().toString(36).slice(2, 7).toUpperCase(),
+    id: real ? real.ref : 'DPC-' + Math.random().toString(36).slice(2, 7).toUpperCase(), live: !!(real && real.live),
     name: $('name').value.trim(), phone: $('phone').value.trim(), email: $('email').value.trim(),
     ship: form.elements.ship.value, address: form.elements.ship.value === 'courier' ? `${$('line1').value.trim()}, ${$('city').value.trim()} ${$('pin').value.trim()}` : '',
     pay: form.elements.pay.value, lines: Bag.lines(), t, at: new Date().toISOString(),
@@ -174,10 +214,10 @@ function renderDone(o) {
     <p class="steps-bar" style="justify-content:center"><span>Bag</span>›<span>Details</span>›<span>Payment</span>›<b>Done</b></p>
     <div class="tick" aria-hidden="true">✓</div>
     <h1 class="serif">Thank you, ${esc(o.name.split(' ')[0])}.</h1>
-    <p class="ord">Order <b>${o.id}</b> is confirmed · Test order, nothing was charged</p>
+    <p class="ord">Order <b>${o.id}</b> is confirmed${o.live ? ' · Payment received' : ' · Test order, nothing was charged'}</p>
     ${summaryHTML(o.lines, o.t, false)}
     <ul class="next-steps">
-      <li><span class="nb">1</span><span><b>Confirmation</b> goes to ${esc(o.email)} and ${esc(o.phone)} once payments are live.</span></li>
+      <li><span class="nb">1</span><span><b>Keep your order number</b> ${o.id}. We'll confirm on WhatsApp at ${esc(o.phone)}.</span></li>
       <li><span class="nb">2</span><span><b>${o.ship === 'courier' ? 'Courier' : 'Pickup'}</b> ${o.ship === 'courier' ? 'to ' + esc(o.address) + ' in 3–5 working days.' : 'at your next DPC game. We will WhatsApp you when it is ready.'}</span></li>
       <li><span class="nb">3</span><span><b>Wrong size?</b> Swap it at any DPC game within 30 days.</span></li>
     </ul>
