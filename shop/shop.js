@@ -16,8 +16,8 @@ const PAY_LINK = 'https://rzp.io/rzp/bDoKifH';
 // One Razorpay link per order total (fill these in as the links arrive). A total with no link uses PAY_LINK.
 const PAY_LINKS = {
   2000: 'https://rzp.io/rzp/bDoKifH',
-  4000: '',
-  6000: '',
+  4000: 'https://rzp.io/rzp/qbe2iNn9',
+  6000: 'https://rzp.io/rzp/xB5d3By',
   8000: '',
   10000: '',
 };
