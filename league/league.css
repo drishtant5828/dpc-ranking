@@ -428,9 +428,9 @@ section.tight{padding-block:48px}
 .ptable tr.q td.pos{color:var(--gold)}
 .legend{margin-top:16px;font-size:14px;color:var(--text-3)}
 .qkey{display:inline-block;width:3px;height:14px;background:var(--gold);margin-right:8px;vertical-align:-2px}
-@media(max-width:600px){.ptable .opt2{display:none}.ptable td,.ptable th{padding-inline:5px}.ptable .tcell img{width:28px;height:28px}.ptable .tcell span{font-size:14px}}
-@media(max-width:400px){.ptable .opt{display:none}}
-@media(max-width:600px){.ptable .tcell span{white-space:normal;line-height:1.25}.ptable td.tm{width:100%}}
+@media(max-width:600px){.ptable td,.ptable th{padding:10px 4px;font-size:14px}.ptable thead th{font-size:12px;padding:12px 4px}.ptable .tcell{gap:6px}.ptable .tcell img{width:24px;height:24px}.ptable .tcell span{font-size:13px}.ptable td.pts{font-size:18px}.ptable .pos{width:24px}.ptable td.opt,.ptable td.opt2{font-size:13px}}
+
+@media(max-width:600px){.ptable .tcell span{white-space:normal;line-height:1.2}.ptable td.tm{width:100%;min-width:104px}}
 .award .photo{aspect-ratio:1088/1344}
 .award .photo img{object-fit:contain;background:var(--surface)}
 .ptable.ko td.tm{width:38%}
