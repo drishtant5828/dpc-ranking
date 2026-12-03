@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="shop.css?v=4">
+<link rel="stylesheet" href="shop.css?v=5">
 </head>
 <body>
 <header>
@@ -27,9 +27,7 @@
 
 <main id="top">
   <section class="wrap catalogue" id="catalogue">
-    <p class="crumbs">Drop 01 · The League collection</p>
     <h1 class="serif">Shop all</h1>
-    <p class="cat-sub" id="catCount"></p>
     <div class="grid" id="grid" role="list"></div>
   </section>
 
@@ -102,7 +100,7 @@ function show(i, keepColour) {
   const p = PRODUCTS[i], [cName, hex] = p.colours[colour];
   $('gallery').innerHTML = tee(p, hex) + `<div class="dots">${p.colours.map((c, k) => `<button aria-label="${c[0]}" aria-current="${k === colour}"></button>`).join('')}</div>`;
   $('gallery').querySelectorAll('.dots button').forEach((b, k) => b.onclick = () => { colour = k; show(cur, true); });
-  $('pBadge').textContent = p.tag || 'Drop 01';
+  $('pBadge').textContent = p.tag || ''; $('pBadge').hidden = !p.tag;
   $('pName').textContent = p.name;
   $('pPrice').textContent = rupees(p.price);
   $('pDesc').textContent = p.desc;
@@ -133,7 +131,6 @@ $('wish').onclick = e => { const b = e.currentTarget; b.setAttribute('aria-press
 $('news').onsubmit = e => { e.preventDefault(); const i = $('em'); i.value = ''; i.placeholder = "Thanks, you're on the list"; };
 
 // Catalogue of every piece; a piece's page opens at #its-id, so back returns to the catalogue.
-$('catCount').textContent = `${PRODUCTS.length} pieces · Prices include GST`;
 $('grid').innerHTML = PRODUCTS.map(p => `<a class="card" role="listitem" href="#${p.id}">
   <div class="ph">${p.tag ? `<span class="tag">${p.tag}</span>` : ''}${tee(p, p.colours[0][1])}</div>
   <p>${p.name}</p><p class="cp">${rupees(p.price)}</p>
