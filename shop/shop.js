@@ -44,13 +44,15 @@ const Bag = {
 function renderBagCount() { const el = document.getElementById('bagCount'); if (el) el.textContent = Bag.count() || ''; }
 
 // ---- bag drawer ----
-function openDrawer() {
+let drawerMode = 'bag';
+function openDrawer(mode = 'bag') {
+  drawerMode = mode;
   let d = document.getElementById('drawer');
   if (!d) {
     d = document.createElement('div');
     d.id = 'drawer';
     d.innerHTML = `<div class="scrim" data-close></div><aside class="panel" role="dialog" aria-modal="true" aria-labelledby="dTitle">
-      <div class="dhead"><h2 id="dTitle" class="serif">Your bag</h2><button class="icon" data-close aria-label="Close bag">✕</button></div>
+      <div class="dhead"><h2 id="dTitle" class="serif"></h2><button class="icon" data-close aria-label="Close">✕</button></div>
       <div class="dbody" id="dBody"></div><div class="dfoot" id="dFoot"></div></aside>`;
     document.body.appendChild(d);
     d.addEventListener('click', e => { if (e.target.closest('[data-close]')) closeDrawer(); });
@@ -63,6 +65,8 @@ function openDrawer() {
 }
 function closeDrawer() { const d = document.getElementById('drawer'); if (d) d.classList.remove('on'); document.body.style.overflow = ''; }
 function renderDrawer() {
+  document.getElementById('dTitle').textContent = drawerMode === 'saved' ? 'Saved' : 'Your bag';
+  if (drawerMode === 'saved') return renderSaved();
   const lines = Bag.lines(), body = document.getElementById('dBody'), foot = document.getElementById('dFoot');
   if (!lines.length) { body.innerHTML = '<div class="empty"><p class="serif">Your bag is empty.</p><p>Pick a tee and a size to get started.</p></div>'; foot.innerHTML = '<button class="btn-dark" data-close>Keep shopping</button>'; return; }
   body.innerHTML = lines.map((l, i) => `<div class="line">
@@ -77,4 +81,25 @@ function renderDrawer() {
   body.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { const items = Bag.load(), i = +b.dataset.q; Bag.setQty(i, items[i].qty + +b.dataset.d); renderDrawer(); });
   body.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { Bag.setQty(+b.dataset.rm, 0); renderDrawer(); });
 }
-document.addEventListener('DOMContentLoaded', renderBagCount);
+// ---- saved (wishlist) ----
+const Saved = {
+  key: 'dpcShopSaved',
+  load() { try { return JSON.parse(localStorage.getItem(this.key)) || []; } catch (e) { return []; } },
+  has(id) { return this.load().includes(id); },
+  toggle(id) { const l = this.load(), i = l.indexOf(id); i < 0 ? l.unshift(id) : l.splice(i, 1); try { localStorage.setItem(this.key, JSON.stringify(l)); } catch (e) {} renderSavedCount(); document.dispatchEvent(new Event('saved-change')); return i < 0; },
+};
+function renderSavedCount() { const el = document.getElementById('savedCount'); if (el) el.textContent = Saved.load().length || ''; }
+function renderSaved() {
+  const body = document.getElementById('dBody'), foot = document.getElementById('dFoot');
+  const items = Saved.load().map(product).filter(Boolean);
+  if (!items.length) { body.innerHTML = '<div class="empty"><p class="serif">Nothing saved yet.</p><p>Tap the heart on any piece to keep it here.</p></div>'; foot.innerHTML = '<button class="btn-dark" data-close>Keep shopping</button>'; return; }
+  body.innerHTML = items.map(p => `<div class="line">
+    <a class="thumb" href="./#${p.id}" data-go>${tee(p, p.colours[0][1])}</a>
+    <div class="lmeta"><a class="lname" href="./#${p.id}" data-go>${esc(p.name)}</a><p class="lsub">${p.colours.map(c => c[0]).join(' · ')}</p>
+      <a class="btn-mini" href="./#${p.id}" data-go>Choose size</a></div>
+    <div class="lprice">${rupees(p.price)}<button class="rm" data-unsave="${p.id}">Remove</button></div></div>`).join('');
+  foot.innerHTML = `<p class="fine-note">${items.length} saved piece${items.length > 1 ? 's' : ''}. Saved on this device.</p><button class="btn-dark" data-close>Keep shopping</button>`;
+  body.querySelectorAll('[data-unsave]').forEach(b => b.onclick = () => { Saved.toggle(b.dataset.unsave); renderSaved(); });
+  body.querySelectorAll('[data-go]').forEach(a => a.addEventListener('click', closeDrawer));
+}
+document.addEventListener('DOMContentLoaded', () => { renderBagCount(); renderSavedCount(); });

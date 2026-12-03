@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="shop.css?v=6">
+<link rel="stylesheet" href="shop.css?v=7">
 </head>
 <body>
 <header>
@@ -20,6 +20,7 @@
     <nav aria-label="Shop"><a href="./">Shop all</a><a href="./#catalogue">Drop 01</a><a href="../">Community</a></nav>
     <div class="icons">
       <button class="icon" aria-label="Browse the drop" id="searchBtn"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
+      <button class="icon" aria-label="Saved pieces" id="savedBtn"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span class="count" id="savedCount"></span></button>
       <button class="icon" aria-label="Bag" id="bagBtn"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="count" id="bagCount"></span></button>
     </div>
   </div>
@@ -78,7 +79,7 @@
   </div>
 </footer>
 
-<script src="shop.js?v=1"></script>
+<script src="shop.js?v=2"></script>
 <script>
 let cur = 0, colour = 0, size = null;
 const $ = id => document.getElementById(id);
@@ -113,13 +114,19 @@ $('row').querySelectorAll('.card').forEach(c => c.onclick = () => { location.has
 $('rowPrev').onclick = () => $('row').scrollBy({ left: -$('row').clientWidth * .8, behavior: 'smooth' });
 $('rowNext').onclick = () => $('row').scrollBy({ left: $('row').clientWidth * .8, behavior: 'smooth' });
 $('searchBtn').onclick = () => { location.hash = 'catalogue'; };
-$('bagBtn').onclick = openDrawer;
+$('bagBtn').onclick = () => openDrawer('bag');
 $('add').onclick = () => { const p = PRODUCTS[cur]; Bag.add(p.id, p.colours[colour][0], size); openDrawer(); };
-$('wish').onclick = e => { const b = e.currentTarget; b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); };
+$('wish').onclick = () => { const on = Saved.toggle(PRODUCTS[cur].id); $('msg').textContent = on ? 'Saved. Find it under the heart at the top.' : 'Removed from saved.'; };
+$('savedBtn').onclick = () => openDrawer('saved');
+function syncHearts() {
+  if (PRODUCTS[cur]) $('wish').setAttribute('aria-pressed', Saved.has(PRODUCTS[cur].id));
+  document.querySelectorAll('[data-heart]').forEach(b => b.setAttribute('aria-pressed', Saved.has(b.dataset.heart)));
+}
+document.addEventListener('saved-change', syncHearts);
 
 // Catalogue of every piece; a piece's page opens at #its-id, so back returns to the catalogue.
 $('grid').innerHTML = PRODUCTS.map(p => `<a class="card" role="listitem" href="#${p.id}">
-  <div class="ph">${p.tag ? `<span class="tag">${p.tag}</span>` : ''}${tee(p, p.colours[0][1])}</div>
+  <div class="ph">${p.tag ? `<span class="tag">${p.tag}</span>` : ''}<button class="heart" data-heart="${p.id}" aria-label="Save ${p.name}" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button>${tee(p, p.colours[0][1])}</div>
   <p>${p.name}</p><p class="cp">${rupees(p.price)}</p>
   <div class="cdots">${p.colours.map(c => `<i style="background:${c[1]}" title="${c[0]}"></i>`).join('')}</div></a>`).join('');
 function route() {
@@ -127,8 +134,10 @@ function route() {
   const onProduct = i >= 0;
   $('catalogue').hidden = onProduct; $('product').hidden = !onProduct; $('picks').hidden = !onProduct;
   if (onProduct) show(i);
+  syncHearts();
   scrollTo({ top: 0 });
 }
+$('grid').querySelectorAll('[data-heart]').forEach(b => b.onclick = e => { e.preventDefault(); e.stopPropagation(); Saved.toggle(b.dataset.heart); });
 addEventListener('hashchange', route);
 route();
 </script>

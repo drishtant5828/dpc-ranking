@@ -240,3 +240,9 @@ footer{border-top:1px solid var(--line);padding:48px 0 calc(32px + env(safe-area
 .ft .info li{display:flex;flex-direction:column;line-height:1.35}
 .ft .info b{color:var(--ink);font-weight:500;font-size:13px}
 @media(min-width:860px){.ft{grid-template-columns:2fr 1fr 1fr}.ft-brand{grid-column:auto}}
+/* saved (wishlist) */
+.heart{position:absolute;top:8px;right:8px;z-index:2;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.85);display:grid;place-items:center}
+.heart svg{width:18px;height:18px;fill:none;stroke:var(--ink);stroke-width:1.6}
+.heart[aria-pressed="true"] svg{fill:#b8423a;stroke:#b8423a}
+.btn-mini{display:inline-flex;align-items:center;margin-top:8px;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:13px}
+.lname{display:block}
