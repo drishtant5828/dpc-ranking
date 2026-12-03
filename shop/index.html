@@ -11,127 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-@font-face{font-family:'Berling';src:url('../Berling Bold.otf') format('opentype');font-weight:700;font-display:swap}
-:root{--bg:#f5f2ec;--card:#ece7de;--ink:#1c1c1a;--ink-2:#5f5b54;--ink-3:#9a958c;--line:#ddd7cc;--accent:#2e4e8e;--r:10px;--pad:clamp(16px,4vw,48px);--ease:cubic-bezier(.2,.8,.2,1)}
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--ink);font:400 15px/1.55 Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-a{color:inherit;text-decoration:none}
-button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
-img{display:block;max-width:100%}
-:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
-.wrap{max-width:1240px;margin:0 auto;padding:0 var(--pad)}
-.serif{font-family:'Berling',Georgia,serif;font-weight:700;letter-spacing:-.01em}
-
-/* header */
-header{position:sticky;top:0;z-index:20;background:rgba(245,242,236,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-.hd{display:flex;align-items:center;justify-content:space-between;gap:16px;height:68px}
-.logo{font-size:22px}
-.hd nav{display:none;gap:28px;font-size:14px;color:var(--ink-2)}
-.hd nav a:hover{color:var(--ink)}
-.icons{display:flex;gap:6px}
-.icon{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;position:relative}
-.icon:hover{background:var(--card)}
-.icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6}
-.count{position:absolute;top:6px;right:5px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--ink);color:#fff;font-size:10px;display:grid;place-items:center}
-.count:empty{display:none}
-@media(min-width:860px){.hd nav{display:flex}}
-
-/* product */
-.product{display:grid;gap:28px;padding:12px 0 72px}
-@media(min-width:860px){.product{grid-template-columns:1.15fr 1fr;gap:56px;align-items:center;padding:24px 0 96px}}
-.gallery{position:relative;background:var(--card);border-radius:var(--r);aspect-ratio:1/1.08;display:grid;place-items:center;overflow:hidden}
-.gallery .tee{width:72%}
-.dots{position:absolute;right:16px;top:50%;transform:translateY(-50%);display:grid;gap:8px}
-.dots button{width:8px;height:8px;border-radius:50%;background:var(--ink-3);opacity:.45}
-.dots button[aria-current="true"]{opacity:1;background:var(--ink)}
-.badge{display:inline-block;background:var(--card);border-radius:999px;padding:3px 10px;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
-.info h1{font-size:clamp(28px,3.4vw,40px);line-height:1.1;margin-top:14px}
-.price{font-size:20px;margin-top:8px}
-.desc{color:var(--ink-2);margin-top:16px;max-width:34em}
-.lbl{font-size:13px;font-weight:600;margin:24px 0 10px}
-.lbl span{font-weight:400;color:var(--ink-2)}
-.swatches{display:flex;gap:10px}
-.swatches button{width:30px;height:30px;border-radius:50%;border:1px solid rgba(0,0,0,.12);box-shadow:0 0 0 3px var(--bg);transition:box-shadow .15s}
-.swatches button[aria-pressed="true"]{box-shadow:0 0 0 3px var(--bg),0 0 0 4.5px var(--ink)}
-.sizes{display:flex;gap:8px;flex-wrap:wrap}
-.sizes button{min-width:52px;min-height:44px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:14px;transition:border-color .15s,background .15s}
-.sizes button:hover{border-color:var(--ink-3)}
-.sizes button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
-.buy{display:flex;gap:10px;margin-top:26px}
-.add{flex:1;min-height:54px;border-radius:10px;background:var(--ink);color:#fff;font-weight:500;display:flex;align-items:center;justify-content:center;gap:10px;transition:opacity .15s}
-.add svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6}
-.add:disabled{opacity:.45;cursor:default}
-.wish{width:54px;height:54px;border:1px solid var(--line);border-radius:10px;display:grid;place-items:center;background:#fff}
-.wish svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6}
-.wish[aria-pressed="true"] svg{fill:#b8423a;stroke:#b8423a}
-.msg{min-height:22px;margin-top:10px;font-size:13px;color:var(--ink-2)}
-.perks{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:22px;padding-top:22px;border-top:1px solid var(--line)}
-.perk{display:flex;gap:10px;align-items:flex-start;font-size:12px;line-height:1.35;color:var(--ink-2)}
-.perk b{display:block;color:var(--ink);font-weight:600}
-.perk svg{width:22px;height:22px;flex:none;fill:none;stroke:var(--ink);stroke-width:1.5}
-@media(max-width:520px){.perks{grid-template-columns:1fr}}
-
-/* tee (photo, dyed, printed) */
-.tee{position:relative;container-type:inline-size;aspect-ratio:717/900;isolation:isolate}
-.tee>img{position:absolute;inset:0;width:100%;height:100%;user-select:none;-webkit-user-drag:none}
-.tee>img.base{clip-path:inset(2.6% 0 0 0)}
-.tee .tint,.tee .print{position:absolute;inset:0;-webkit-mask:url(img/tee-body.png) center/100% 100% no-repeat;mask:url(img/tee-body.png) center/100% 100% no-repeat}
-.tee .tint{background:var(--tint);mix-blend-mode:multiply;transition:background .35s}
-.tee .shade{mix-blend-mode:multiply;opacity:.85}
-.tee.dark .shade{mix-blend-mode:overlay;filter:contrast(1.9);opacity:.5}
-.ptext{position:absolute;left:0;right:0;text-align:center;font:600 1em/1.02 Inter,Arial,sans-serif;letter-spacing:.12em;display:flex;flex-direction:column;align-items:center}
-.ptext.serif{font-family:'Berling',Georgia,serif;font-weight:700;letter-spacing:0;line-height:.98}
-.tee:not(.dark) .ptext,.tee:not(.dark) .pcrest{mix-blend-mode:multiply}
-.plogo{position:absolute;left:50%;transform:translateX(-50%);height:auto}
-.pcrest{position:absolute;left:50%;transform:translateX(-50%);aspect-ratio:1;border-radius:50%;object-fit:cover}
-
-/* top picks */
-.picks{padding-bottom:80px}
-.picks-head{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:22px}
-.picks h2{font-size:clamp(24px,2.6vw,32px);margin-top:10px}
-.arrows{display:flex;gap:8px}
-.arrows button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;background:#fff}
-.arrows button:hover{border-color:var(--ink)}
-.row{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 4 * 16px) / 5);gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:4px}
-.row::-webkit-scrollbar{display:none}
-@media(max-width:900px){.row{grid-auto-columns:calc((100% - 16px) / 2.3)}}
-.card{scroll-snap-align:start;text-align:left;display:block;width:100%}
-.card .ph{position:relative;background:var(--card);border-radius:var(--r);aspect-ratio:1/1.1;display:grid;place-items:center;overflow:hidden;transition:transform .3s var(--ease)}
-.card:hover .ph{transform:translateY(-3px)}
-.card .ph .tee{width:78%}
-.card .tag{position:absolute;top:10px;left:10px;background:var(--ink);color:#fff;font-size:10px;padding:2px 8px;border-radius:999px}
-.card.on .ph{box-shadow:0 0 0 1.5px var(--ink)}
-.card p{margin-top:10px;font-size:14px}
-.card .cp{color:var(--ink-2);font-size:13px;margin-top:2px}
-.card .cdots{display:flex;gap:6px;margin-top:8px}
-.card .cdots i{width:12px;height:12px;border-radius:50%;border:1px solid rgba(0,0,0,.12)}
-
-/* banner */
-.banner{position:relative;border-radius:var(--r);overflow:hidden;min-height:340px;display:flex;align-items:flex-end;color:#f5f2ec;margin-bottom:80px}
-.banner img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 35%}
-.banner::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,24,20,.82) 0%,rgba(20,24,20,.45) 50%,rgba(20,24,20,.05) 100%)}
-.banner .in{position:relative;z-index:1;padding:clamp(24px,5vw,56px);max-width:560px}
-.banner .k{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#d9d3c6}
-.banner h2{font-size:clamp(30px,4vw,48px);line-height:1.05;margin-top:12px}
-.banner p{margin-top:12px;color:#e3ddd0}
-.pill{display:inline-flex;align-items:center;gap:10px;margin-top:22px;min-height:46px;padding:0 22px;border-radius:999px;background:#f5f2ec;color:var(--ink);font-size:14px;font-weight:500}
-
-/* footer */
-footer{border-top:1px solid var(--line);padding:48px 0 calc(32px + env(safe-area-inset-bottom,0px))}
-.ft{display:grid;gap:32px}
-@media(min-width:860px){.ft{grid-template-columns:1.3fr 1fr 1fr 1.5fr}}
-.ft h3{font-size:14px;font-weight:600;margin-bottom:12px}
-.ft ul{list-style:none;display:grid;gap:8px;font-size:14px;color:var(--ink-2)}
-.ft ul a:hover{color:var(--ink)}
-.news{display:flex;margin-top:12px;border:1px solid var(--line);border-radius:10px;background:#fff;overflow:hidden}
-.news input{flex:1;min-width:0;border:0;padding:0 14px;min-height:48px;font:inherit;background:none;outline:0}
-.news button{width:48px;background:var(--ink);color:#fff;font-size:18px}
-.sr{position:absolute;left:-9999px}
-.fine{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:40px;font-size:12px;color:var(--ink-3)}
-.socials{display:flex;gap:4px;margin-top:14px}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
-</style>
+<link rel="stylesheet" href="shop.css?v=3">
 </head>
 <body>
 <header>
@@ -205,32 +85,9 @@ footer{border-top:1px solid var(--line);padding:48px 0 calc(32px + env(safe-area
   </div>
 </footer>
 
+<script src="shop.js?v=1"></script>
 <script>
-// Drop 01. Names, prices, colours and descriptions are placeholders until the real line-up is confirmed.
-const PRODUCTS = [
-  { name: 'Wordmark Tee', price: 1499, tag: 'New', desc: 'Heavyweight cotton with the Delhi//PadelCollective wordmark across the chest. Cut for the court, easy enough for after.', colours: [['Ivory','#ffffff'],['Black','#1e1e1c'],['Forest','#2c4636']], print: { type: 'logo', y: 30, w: 34 } },
-  { name: 'Delhi Court Tee', price: 1499, tag: 'Popular', desc: 'Stacked DELHI PADEL COLLECTIVE type on the chest. The one you will see on every court in the city.', colours: [['Black','#1e1e1c'],['Navy','#34558f'],['Ivory','#ffffff']], print: { type: 'text', lines: ['DELHI','PADEL','COLLECTIVE'], size: 6.2, y: 30 } },
-  { name: 'Sunday Club Tee', price: 1599, desc: 'For the 7 am regulars. Serif chest print on a soft, washed cotton.', colours: [['Forest','#2c4636'],['Sand','#d9ccb2'],['Ivory','#ffffff']], print: { type: 'text', lines: ['Sunday','Club','— 7 am —'], size: 7.4, y: 28, serif: true } },
-  { name: 'League Crest Tee', price: 1699, tag: 'DPL', desc: 'The Delhi Padel League crest on the chest. Made to mark Season One.', colours: [['White','#ffffff'],['Sand','#d9ccb2']], print: { type: 'crest', y: 27, w: 26 } },
-  { name: 'Smash Tee', price: 1599, desc: 'SMASH CLUB in bold block letters. Loud on purpose.', colours: [['Clay','#b8643c'],['Black','#1e1e1c'],['Grey','#9a9c9c']], print: { type: 'text', lines: ['SMASH','CLUB'], size: 7.4, y: 31 } },
-  { name: 'Double Slash Tee', price: 1499, desc: 'Just the // from the logo, big. The quietest way to say you play.', colours: [['Navy','#34558f'],['Ivory','#ffffff'],['Black','#1e1e1c']], print: { type: 'text', lines: ['//'], size: 22, y: 26, serif: true } },
-];
-const SIZES = ['S', 'M', 'L', 'XL', 'XXL'];
-const rupees = n => '₹' + n.toLocaleString('en-IN');
-const lum = hex => { const n = parseInt(hex.slice(1), 16); return ((n >> 16) * .299 + (n >> 8 & 255) * .587 + (n & 255) * .114) / 255; };
-
-// A real photographed tee, dyed with a colour layer, the print on the chest, the photo's shading laid back over it.
-function tee(p, hex) {
-  const dark = lum(hex) < .45, pr = p.print, ink = dark ? '#efe9dc' : '#1f2a44';
-  let art = '';
-  if (pr.type === 'text') art = `<div class="ptext${pr.serif ? ' serif' : ''}" style="color:${ink};font-size:${pr.size}cqw;top:${pr.y}%">${pr.lines.map(t => `<span>${t}</span>`).join('')}</div>`;
-  if (pr.type === 'logo') art = `<img class="plogo" src="../dpc-logo.svg" alt="" style="width:${pr.w}%;top:${pr.y}%;${dark ? 'filter:invert(1) brightness(1.6)' : ''}">`;
-  if (pr.type === 'crest') art = `<img class="pcrest" src="../img/crest.jpg" alt="" style="width:${pr.w}%;top:${pr.y}%">`;
-  return `<div class="tee${dark ? ' dark' : ''}" style="--tint:${hex}"><img class="base" src="img/tee.png" alt=""><span class="tint"></span><div class="print">${art}</div><img class="shade" src="img/tee-body.png" alt=""></div>`;
-}
-
 let cur = 0, colour = 0, size = null;
-const bag = [];
 const $ = id => document.getElementById(id);
 
 function show(i, keepColour) {
@@ -253,6 +110,7 @@ function show(i, keepColour) {
   $('add').disabled = true; $('add').querySelector('span').textContent = 'Select a size';
   $('msg').textContent = '';
   document.querySelectorAll('.card').forEach((c, k) => c.classList.toggle('on', k === i));
+  history.replaceState(null, '', '#' + p.id);
 }
 
 $('row').innerHTML = PRODUCTS.map((p, i) => `<button class="card" role="listitem" data-i="${i}">
@@ -263,18 +121,13 @@ $('row').querySelectorAll('.card').forEach(c => c.onclick = () => { show(+c.data
 $('rowPrev').onclick = () => $('row').scrollBy({ left: -$('row').clientWidth * .8, behavior: 'smooth' });
 $('rowNext').onclick = () => $('row').scrollBy({ left: $('row').clientWidth * .8, behavior: 'smooth' });
 $('searchBtn').onclick = () => $('picks').scrollIntoView({ behavior: 'smooth' });
-
-$('add').onclick = () => {
-  const p = PRODUCTS[cur];
-  bag.push({ name: p.name, colour: p.colours[colour][0], size, price: p.price });
-  $('bagCount').textContent = bag.length;
-  $('msg').textContent = `Added: ${p.name}, ${p.colours[colour][0]}, ${size}. Checkout opens with Drop 01.`;
-};
-$('bagBtn').onclick = () => { $('msg').textContent = bag.length ? `${bag.length} in your bag · ${rupees(bag.reduce((a, b) => a + b.price, 0))}. Checkout opens with Drop 01.` : 'Your bag is empty.'; };
+$('bagBtn').onclick = openDrawer;
+$('add').onclick = () => { const p = PRODUCTS[cur]; Bag.add(p.id, p.colours[colour][0], size); openDrawer(); };
 $('wish').onclick = e => { const b = e.currentTarget; b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); };
 $('news').onsubmit = e => { e.preventDefault(); const i = $('em'); i.value = ''; i.placeholder = "Thanks, you're on the list"; };
 
-show(0);
+const start = PRODUCTS.findIndex(p => '#' + p.id === location.hash);
+show(start < 0 ? 0 : start);
 </script>
 </body>
 </html>

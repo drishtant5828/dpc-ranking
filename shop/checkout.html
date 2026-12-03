@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Checkout | Delhi Padel Collective</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f5f2ec">
+<link rel="icon" href="../logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shop.css?v=3">
+</head>
+<body>
+<header>
+  <div class="wrap hd">
+    <a class="logo serif" href="index.html">//PadelCollective</a>
+    <a href="index.html" style="font-size:14px;color:var(--ink-2)">← Back to shop</a>
+  </div>
+</header>
+
+<main class="wrap" id="main"></main>
+
+<div id="rzp" role="dialog" aria-modal="true" aria-labelledby="rzAmt">
+  <div class="rz">
+    <div class="rz-top"><small>Delhi Padel Collective · Test mode</small><b id="rzAmt"></b></div>
+    <div class="rz-body">
+      <p>This is where Razorpay's secure payment window opens once it's connected. Nothing is charged here.</p>
+      <div class="rz-methods" id="rzMethod"></div>
+      <div class="rz-actions">
+        <button class="btn-dark" id="rzPay">Pay</button>
+        <button class="rz-fail" id="rzFail">Simulate a failed payment</button>
+        <button class="btn-light" id="rzCancel" style="margin-top:0">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="shop.js?v=1"></script>
+<script>
+const $ = id => document.getElementById(id);
+const main = $('main');
+
+function totals(method) {
+  const sub = Bag.subtotal();
+  const ship = method === 'courier' && sub < SHIPPING.freeOver ? SHIPPING.courier : 0;
+  const total = sub + ship;
+  return { sub, ship, total, gst: Math.round(total * 5 / 105) };
+}
+function summaryHTML(lines, t, editable) {
+  return `<div class="summary"><h2 class="serif">Order summary</h2>
+    ${lines.map(l => `<div class="line"><div class="thumb">${tee(l.p, l.hex)}</div>
+      <div class="lmeta"><p class="lname">${esc(l.p.name)}</p><p class="lsub">${esc(l.colour)} · ${esc(l.size)} · Qty ${l.qty}</p></div>
+      <div class="lprice">${rupees(l.total)}</div></div>`).join('')}
+    ${editable ? '<p style="margin-top:10px;font-size:13px"><a href="index.html" style="text-decoration:underline">Edit bag</a></p>' : ''}
+    <div class="sum"><div><span>Subtotal</span><span>${rupees(t.sub)}</span></div>
+      <div><span>Delivery</span><span id="shipVal">${t.ship ? rupees(t.ship) : 'Free'}</span></div>
+      <div class="tot"><span>Total <small>incl. ${rupees(t.gst)} GST</small></span><span id="totVal">${rupees(t.total)}</span></div></div></div>`;
+}
+
+function renderCheckout() {
+  const lines = Bag.lines();
+  if (!lines.length) {
+    main.innerHTML = `<div class="done"><h1 class="serif">Your bag is empty.</h1><p class="ord">Add a tee and a size, then come back here to check out.</p><p style="margin-top:24px"><a class="btn-dark" href="index.html" style="display:inline-flex;width:auto;padding:0 28px">Back to shop</a></p></div>`;
+    return;
+  }
+  main.innerHTML = `<div class="co">
+  <form id="form" novalidate>
+    <p class="steps-bar"><span>Bag</span>›<b>Details</b>›<span>Payment</span>›<span>Done</span></p>
+    <h1 class="serif">Checkout</h1>
+
+    <section class="block"><h2><i>1</i>Contact</h2>
+      <div class="fields">
+        <div class="f"><label for="name">Full name</label><input id="name" name="name" autocomplete="name" required><p class="err">Enter your name.</p></div>
+        <div class="two">
+          <div class="f"><label for="phone">Mobile number</label><input id="phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="98XXXXXXXX" pattern="[6-9][0-9]{9}" required><p class="err">Enter a 10-digit mobile number.</p></div>
+          <div class="f"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" placeholder="name@example.com" required><p class="err">Enter an email like name@example.com.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block"><h2><i>2</i>Delivery</h2>
+      <label class="opt"><input type="radio" name="ship" value="pickup" checked><span class="ot"><b>Pick up at a DPC game</b><small>Collect at your next DPC game or event. We'll WhatsApp you when it's ready.</small></span><span class="ov">Free</span></label>
+      <label class="opt"><input type="radio" name="ship" value="courier"><span class="ot"><b>Courier to your address</b><small>3–5 working days across India. Free over ${rupees(SHIPPING.freeOver)}.</small></span><span class="ov" id="courierPrice"></span></label>
+      <div class="addr fields" id="addr" hidden>
+        <div class="f"><label for="line1">Address</label><textarea id="line1" name="line1" autocomplete="street-address" placeholder="House / flat, street, landmark"></textarea><p class="err">Enter your address.</p></div>
+        <div class="two">
+          <div class="f"><label for="city">City</label><input id="city" name="city" autocomplete="address-level2" value="New Delhi"><p class="err">Enter your city.</p></div>
+          <div class="f"><label for="pin">PIN code</label><input id="pin" name="pin" inputmode="numeric" autocomplete="postal-code" pattern="[1-9][0-9]{5}" placeholder="110001"><p class="err">Enter a 6-digit PIN code.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block"><h2><i>3</i>Payment</h2>
+      <label class="opt"><input type="radio" name="pay" value="UPI" checked><span class="ot"><b>UPI</b><small>GPay, PhonePe, Paytm or any UPI app</small></span></label>
+      <label class="opt"><input type="radio" name="pay" value="Card"><span class="ot"><b>Debit or credit card</b><small>Visa, Mastercard, RuPay</small></span></label>
+      <label class="opt"><input type="radio" name="pay" value="Netbanking"><span class="ot"><b>Netbanking</b><small>All major banks</small></span></label>
+      <p class="test-note"><span>⚠︎</span><span><b>Test checkout.</b> Payments aren't connected yet, so no money is taken. You'll see a test payment window instead of Razorpay.</span></p>
+    </section>
+  </form>
+
+  <div>
+    <div id="sumBox"></div>
+    <div class="pay">
+      <button class="btn-dark" id="payBtn" form="form"></button>
+      <p class="msg" id="payMsg" role="alert" style="text-align:center"></p>
+      <p class="secure"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Secure payment by Razorpay · Prices include GST</p>
+    </div>
+  </div>
+  </div>`;
+
+  const form = $('form'), addr = $('addr');
+  $('courierPrice').textContent = Bag.subtotal() >= SHIPPING.freeOver ? 'Free' : rupees(SHIPPING.courier);
+  const method = () => form.elements.ship.value;
+  const refresh = () => {
+    const t = totals(method());
+    $('sumBox').innerHTML = summaryHTML(lines, t, true);
+    $('payBtn').textContent = 'Pay ' + rupees(t.total);
+    addr.hidden = method() !== 'courier';
+    ['line1', 'city', 'pin'].forEach(id => $(id).required = method() === 'courier');
+  };
+  form.addEventListener('change', refresh);
+  form.addEventListener('input', e => { const f = e.target.closest('.f'); if (f && e.target.checkValidity()) f.classList.remove('bad'); });
+  refresh();
+
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    $('payMsg').textContent = '';
+    let first = null;
+    form.querySelectorAll('.f').forEach(f => {
+      const el = f.querySelector('input,textarea');
+      if (el.required && !el.checkValidity()) { f.classList.add('bad'); first = first || el; } else f.classList.remove('bad');
+    });
+    if (first) { first.focus(); first.scrollIntoView({ block: 'center', behavior: 'smooth' }); $('payMsg').textContent = 'Check the highlighted fields.'; return; }
+    openPayment(form, totals(method()));
+  });
+}
+
+function openPayment(form, t) {
+  $('rzAmt').textContent = rupees(t.total);
+  $('rzMethod').innerHTML = `<div><span>${form.elements.pay.value}</span><span>${rupees(t.total)}</span></div>`;
+  $('rzPay').innerHTML = 'Pay ' + rupees(t.total);
+  $('rzPay').disabled = false;
+  $('rzp').classList.add('on');
+  $('rzPay').focus();
+  $('rzCancel').onclick = () => { $('rzp').classList.remove('on'); $('payMsg').textContent = 'Payment cancelled. Your bag is saved.'; };
+  $('rzFail').onclick = () => { $('rzp').classList.remove('on'); $('payMsg').textContent = "That payment didn't go through and nothing was charged. Please try again."; };
+  $('rzPay').onclick = () => {
+    $('rzPay').disabled = true;
+    $('rzPay').innerHTML = '<span class="spin"></span> Processing';
+    setTimeout(() => { $('rzp').classList.remove('on'); confirmOrder(form, t); }, 1400);
+  };
+}
+
+function confirmOrder(form, t) {
+  const order = {
+    id: 'DPC-' + Math.random().toString(36).slice(2, 7).toUpperCase(),
+    name: $('name').value.trim(), phone: $('phone').value.trim(), email: $('email').value.trim(),
+    ship: form.elements.ship.value, address: form.elements.ship.value === 'courier' ? `${$('line1').value.trim()}, ${$('city').value.trim()} ${$('pin').value.trim()}` : '',
+    pay: form.elements.pay.value, lines: Bag.lines(), t, at: new Date().toISOString(),
+  };
+  try { localStorage.setItem('dpcShopLastOrder', JSON.stringify(order)); } catch (e) {}
+  Bag.clear();
+  renderDone(order);
+}
+
+function renderDone(o) {
+  scrollTo({ top: 0 });
+  main.innerHTML = `<div class="done">
+    <p class="steps-bar" style="justify-content:center"><span>Bag</span>›<span>Details</span>›<span>Payment</span>›<b>Done</b></p>
+    <div class="tick" aria-hidden="true">✓</div>
+    <h1 class="serif">Thank you, ${esc(o.name.split(' ')[0])}.</h1>
+    <p class="ord">Order <b>${o.id}</b> is confirmed · Test order, nothing was charged</p>
+    ${summaryHTML(o.lines, o.t, false)}
+    <ul class="next-steps">
+      <li><span class="nb">1</span><span><b>Confirmation</b> goes to ${esc(o.email)} and ${esc(o.phone)} once payments are live.</span></li>
+      <li><span class="nb">2</span><span><b>${o.ship === 'courier' ? 'Courier' : 'Pickup'}</b> ${o.ship === 'courier' ? 'to ' + esc(o.address) + ' in 3–5 working days.' : 'at your next DPC game. We will WhatsApp you when it is ready.'}</span></li>
+      <li><span class="nb">3</span><span><b>Wrong size?</b> Swap it at any DPC game within 30 days.</span></li>
+    </ul>
+    <p style="margin-top:28px"><a class="btn-dark" href="index.html" style="display:inline-flex;width:auto;padding:0 28px">Keep shopping</a></p>
+  </div>`;
+}
+
+renderCheckout();
+</script>
+</body>
+</html>
