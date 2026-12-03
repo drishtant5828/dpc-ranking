@@ -454,3 +454,16 @@ body.menu #menu{transform:none}
 #menu a:last-child{border-bottom:0}
 body.menu::after{content:"";position:fixed;inset:calc(68px + env(safe-area-inset-top,0px)) 0 0;z-index:48;background:rgba(14,30,21,.4)}
 @media(min-width:1160px){body.menu::after{display:none}}
+
+/* Merch banner */
+#merch{border-top:0;padding-top:0}
+.merch{display:grid;border-radius:var(--r);overflow:hidden;background:var(--green);color:#f8f4ea;text-decoration:none;transition:transform .3s var(--ease)}
+.merch:hover{transform:translateY(-2px)}
+.merch-copy{padding:clamp(28px,5vw,56px);display:flex;flex-direction:column;align-items:flex-start;gap:14px;justify-content:center}
+.merch .eyebrow{color:#c9cdb9}
+.merch h2{color:#f8f4ea}
+.merch .lead{color:#e8e3d6}
+.merch .btn-primary{background:#f8f4ea;color:var(--text);margin-top:8px}
+.merch-pics{display:grid;grid-auto-flow:column;gap:2px;min-height:260px}
+.merch-pics img{width:100%;height:100%;object-fit:cover;object-position:center 30%}
+@media(min-width:860px){.merch{grid-template-columns:1fr 1.15fr}.merch-pics{min-height:380px}}
