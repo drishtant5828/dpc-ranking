@@ -282,3 +282,9 @@ footer{border-top:1px solid var(--line);padding:48px 0 calc(32px + env(safe-area
 .sizes button.soldout{background:transparent;color:var(--ink-3);border-style:dashed;cursor:not-allowed;display:inline-flex;flex-direction:column;justify-content:center;line-height:1.1;text-decoration:line-through}
 .sizes button.soldout small{font-size:9px;text-decoration:none;letter-spacing:.04em}
 .eta{font-size:13px;color:#1f4a2e;min-height:18px}
+/* payment-link mode */
+a.add{text-decoration:none}
+a.add[aria-disabled="true"]{opacity:.5;cursor:default}
+.sizes .chip{min-width:52px;min-height:40px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:14px;display:inline-flex;align-items:center;justify-content:center;flex-direction:column;line-height:1.1;padding:0 10px}
+.sizes .chip.soldout{background:transparent;color:var(--ink-3);border-style:dashed;text-decoration:line-through}
+.sizes .chip.soldout small{font-size:9px;text-decoration:none}
