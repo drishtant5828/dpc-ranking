@@ -43,8 +43,8 @@ main{position:relative;display:flex;flex-direction:column;align-items:center;jus
 .rail i:first-child{left:6px}.rail i:last-child{right:6px}
 
 .rack{position:absolute;left:0;right:0;top:38px;bottom:0;display:flex;justify-content:center;z-index:2}
-.piece{position:relative;flex:none;width:var(--side,min(62px,calc((100vw - 120px) / 10)));height:100%;transition:width .5s var(--ease),opacity .4s;outline:none}
-.piece .g{position:absolute;top:0;left:50%;width:var(--front,260px);margin-left:calc(var(--front,260px) / -2);transform-origin:50% 6%;
+.piece{position:relative;flex:none;width:var(--side,min(62px,calc((100vw - min(260px,32vw) - 100px) / 9)));height:100%;transition:width .5s var(--ease),opacity .4s;outline:none}
+.piece .g{position:absolute;top:0;left:50%;width:var(--front,min(260px,32vw));margin-left:calc(var(--front,min(260px,32vw)) / -2);transform-origin:50% 6%;
   transform:perspective(900px) rotateY(76deg);transition:transform .6s var(--ease),filter .4s;filter:drop-shadow(-8px 14px 10px rgba(0,0,0,.16))}
 /* photographed tee, layered */
 .tee{position:relative;container-type:inline-size;aspect-ratio:717/900;isolation:isolate}
@@ -60,7 +60,7 @@ main{position:relative;display:flex;flex-direction:column;align-items:center;jus
 .plogo{position:absolute;left:50%;transform:translateX(-50%);height:auto}
 .plogo.left{left:58%;transform:none}
 .pcrest{position:absolute;left:50%;transform:translateX(-50%);aspect-ratio:1;border-radius:50%;object-fit:cover}
-.piece.front{width:var(--front,260px)}
+.piece.front{width:var(--front,min(260px,32vw))}
 main.focusing .caption,main.focusing #pill,main.focusing .stage{visibility:hidden}
 .piece.front .g{transform:perspective(900px) rotateY(0deg);filter:drop-shadow(0 18px 18px rgba(0,0,0,.18))}
 .rack.dim .piece:not(.front){opacity:.55}
