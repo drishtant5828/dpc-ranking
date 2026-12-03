@@ -6,6 +6,7 @@
 <title>Shop | Delhi Padel Collective</title>
 <meta name="description" content="Delhi Padel Collective merch. Drop 01: tees, sweatshirts and court pieces.">
 <meta name="theme-color" content="#efedea">
+<!-- Garment base photo: Unsplash photo-1778671394516-8270eac13c42 (Unsplash licence, free for commercial use). Replace img/tee.png with real DPC merch shots. -->
 <link rel="icon" href="../logo.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -35,17 +36,30 @@ header nav a:hover{color:var(--ink)}
 main{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 0 28px}
 .stage{position:relative;width:min(1100px,100%);height:min(62svh,520px);min-height:380px}
 .rail{position:absolute;left:clamp(12px,6vw,70px);right:clamp(12px,6vw,70px);top:44px;height:9px;border-radius:5px;
-  background:linear-gradient(180deg,#f4f4f4 0%,#c8c8c8 30%,#8b8b8b 70%,#bdbdbd 100%);box-shadow:0 6px 10px -4px rgba(0,0,0,.25);z-index:1}
+  background:linear-gradient(180deg,#f4f4f4 0%,#c8c8c8 30%,#8b8b8b 70%,#bdbdbd 100%);box-shadow:0 6px 10px -4px rgba(0,0,0,.25);z-index:3}
 .rail::before,.rail::after{content:"";position:absolute;top:-8px;width:14px;height:24px;border-radius:4px;background:linear-gradient(90deg,#9a9a9a,#e3e3e3 45%,#8e8e8e)}
 .rail::before{left:-10px}.rail::after{right:-10px}
 .rail i{position:absolute;top:-44px;width:6px;height:44px;background:linear-gradient(90deg,#9a9a9a,#e3e3e3 45%,#8e8e8e)}
 .rail i:first-child{left:6px}.rail i:last-child{right:6px}
 
-.rack{position:absolute;left:0;right:0;top:30px;bottom:0;display:flex;justify-content:center;z-index:2}
+.rack{position:absolute;left:0;right:0;top:38px;bottom:0;display:flex;justify-content:center;z-index:2}
 .piece{position:relative;flex:none;width:var(--side,62px);height:100%;transition:width .5s var(--ease),opacity .4s;outline:none}
 .piece .g{position:absolute;top:0;left:50%;width:var(--front,260px);margin-left:calc(var(--front,260px) / -2);transform-origin:50% 6%;
-  transform:perspective(900px) rotateY(76deg);transition:transform .6s var(--ease),filter .4s;filter:drop-shadow(-6px 10px 8px rgba(0,0,0,.14))}
-.piece .g svg{display:block;width:100%;height:auto}
+  transform:perspective(900px) rotateY(76deg);transition:transform .6s var(--ease),filter .4s;filter:drop-shadow(-8px 14px 10px rgba(0,0,0,.16))}
+/* photographed tee, layered */
+.tee{position:relative;container-type:inline-size;aspect-ratio:717/900;isolation:isolate}
+.tee>img{position:absolute;inset:0;width:100%;height:100%;user-select:none;-webkit-user-drag:none}
+.tee>img.base{clip-path:inset(2.6% 0 0 0)}
+.tee .tint,.tee .print{position:absolute;inset:0;-webkit-mask:url(img/tee-body.png) center/100% 100% no-repeat;mask:url(img/tee-body.png) center/100% 100% no-repeat}
+.tee .tint{background:var(--tint);mix-blend-mode:multiply}
+.tee .shade{mix-blend-mode:multiply;opacity:.85}
+.tee.dark .shade{mix-blend-mode:overlay;filter:contrast(1.9);opacity:.5}
+.ptext{position:absolute;left:0;right:0;text-align:center;font:600 1em/1.02 Inter,Arial,sans-serif;letter-spacing:.12em;display:flex;flex-direction:column;align-items:center}
+.ptext.serif{font-family:'Berling',Georgia,serif;font-weight:700;letter-spacing:0;line-height:.98}
+.tee:not(.dark) .ptext,.tee:not(.dark) .pcrest{mix-blend-mode:multiply}
+.plogo{position:absolute;left:50%;transform:translateX(-50%);height:auto}
+.plogo.left{left:58%;transform:none}
+.pcrest{position:absolute;left:50%;transform:translateX(-50%);aspect-ratio:1;border-radius:50%;object-fit:cover}
 .piece.front{width:var(--front,260px)}
 main.focusing .caption,main.focusing #pill,main.focusing .stage{visibility:hidden}
 .piece.front .g{transform:perspective(900px) rotateY(0deg);filter:drop-shadow(0 18px 18px rgba(0,0,0,.18))}
@@ -140,86 +154,39 @@ main.focusing .caption,main.focusing #pill,main.focusing .stage{visibility:hidde
 <script>
 // Drop 01. Names, prices and sizes are placeholders until the real line-up is confirmed.
 const PIECES = [
-  { name: 'Wordmark Tee', price: 1499, kind: 'tee', color: '#f2eee6', print: { type: 'logo', y: 104, w: 120 } },
-  { name: 'Delhi Court Tee', price: 1499, kind: 'tee', color: '#1f1f1d', print: { type: 'text', lines: ['DELHI', 'PADEL', 'COLLECTIVE'], size: 26, y: 120, ink: '#efe9dc' } },
-  { name: 'Sunday Club Crew', price: 2499, kind: 'crew', color: '#22392c', print: { type: 'text', lines: ['Sunday', 'Club', '— 7 am —'], size: 30, y: 116, ink: '#ebe4d2', serif: true } },
-  { name: 'Made For Court Tee', price: 1599, kind: 'tee', color: '#fbfaf7', print: { type: 'text', lines: ['Made', 'for the', 'Court'], size: 34, y: 112, ink: '#2e4e8e', serif: true } },
-  { name: 'Double Slash Tee', price: 1499, kind: 'tee', color: '#2e4e8e', print: { type: 'text', lines: ['//'], size: 92, y: 150, ink: '#f2eee6', serif: true } },
-  { name: 'Est. Delhi Tee', price: 1499, kind: 'tee', color: '#d8ccb4', print: { type: 'text', lines: ['EST.', 'DELHI', 'MMXXVI'], size: 22, y: 118, ink: '#2b2a26' } },
-  { name: 'League Crest Tee', price: 1699, kind: 'tee', color: '#ffffff', print: { type: 'crest', y: 96, w: 104 } },
-  { name: 'Padel Long Sleeve', price: 1999, kind: 'long', color: '#8e9090', print: { type: 'text', lines: ['PADEL'], size: 40, y: 140, ink: '#f4f2ee' } },
-  { name: 'Smash Tee', price: 1599, kind: 'tee', color: '#b4613a', print: { type: 'text', lines: ['SMASH', 'CLUB'], size: 30, y: 124, ink: '#f6efe6' } },
-  { name: 'Small Logo Tee', price: 1399, kind: 'tee', color: '#3a3b3d', print: { type: 'logo', y: 92, w: 70, light: true, left: true } },
+  { name: 'Wordmark Tee', price: 1499, color: '#ffffff', print: { type: 'logo', y: 30, w: 34 } },
+  { name: 'Delhi Court Tee', price: 1499, color: '#1e1e1c', print: { type: 'text', lines: ['DELHI', 'PADEL', 'COLLECTIVE'], size: 6.2, y: 30, ink: '#ece6d8' } },
+  { name: 'Sunday Club Tee', price: 1599, color: '#2c4636', print: { type: 'text', lines: ['Sunday', 'Club', '— 7 am —'], size: 7.4, y: 28, ink: '#ebe4d2', serif: true } },
+  { name: 'Made For Court Tee', price: 1599, color: '#f7f4ec', print: { type: 'text', lines: ['Made', 'for the', 'Court'], size: 8.4, y: 27, ink: '#2e4e8e', serif: true } },
+  { name: 'Double Slash Tee', price: 1499, color: '#34558f', print: { type: 'text', lines: ['//'], size: 22, y: 26, ink: '#f2eee6', serif: true } },
+  { name: 'Est. Delhi Tee', price: 1499, color: '#d9ccb2', print: { type: 'text', lines: ['EST.', 'DELHI', 'MMXXVI'], size: 5.6, y: 31, ink: '#2b2a26' } },
+  { name: 'League Crest Tee', price: 1699, color: '#ffffff', print: { type: 'crest', y: 27, w: 26 } },
+  { name: 'Padel Tee · Grey', price: 1499, color: '#9a9c9c', print: { type: 'text', lines: ['PADEL'], size: 9.5, y: 33, ink: '#f4f2ee' } },
+  { name: 'Smash Tee', price: 1599, color: '#b8643c', print: { type: 'text', lines: ['SMASH', 'CLUB'], size: 7.4, y: 31, ink: '#f6efe6' } },
+  { name: 'Small Logo Tee', price: 1399, color: '#3a3c40', print: { type: 'logo', y: 27, w: 17, light: true, left: true } },
 ];
 const SIZES = ['S', 'M', 'L', 'XL'];
 const rupees = n => '₹' + n.toLocaleString('en-IN');
 
-// One garment, drawn with fabric shading, folds, rib collar, stitching and a wooden hanger.
-let uid = 0;
+// One garment: a real photographed tee (Unsplash, free licence), dyed with a colour layer,
+// the DPC print on the chest, then the photo's own shading laid back over it so the print follows the folds.
 function garment(p) {
-  const id = 'g' + (++uid);
   const dark = luminance(p.color) < .45;
-  const bodies = {
-    tee:  'M112 30 Q150 54 188 30 L234 42 Q266 56 292 104 L254 130 L232 110 L234 330 Q150 340 66 330 L68 110 L46 130 L8 104 Q34 56 66 42 Z',
-    crew: 'M112 30 Q150 52 188 30 L232 42 Q262 52 274 104 L290 268 L258 274 L236 124 L236 314 L236 330 Q150 340 64 330 L64 314 L64 124 L42 274 L10 268 L26 104 Q38 52 68 42 Z',
-    long: 'M112 30 Q150 54 188 30 L234 42 Q262 52 274 104 L292 280 L262 286 L236 126 L234 330 Q150 340 66 330 L64 126 L38 286 L8 280 L26 104 Q38 52 66 42 Z',
-  };
-  const body = bodies[p.kind];
-  const ribs = p.kind === 'crew'
-    ? `<path d="M64 314 Q150 322 236 314 L236 330 Q150 340 64 330 Z" fill="rgba(0,0,0,.10)"/><path d="M258 274 L290 268 L292 280 L260 286 Z" fill="rgba(0,0,0,.12)"/><path d="M42 274 L10 268 L8 280 L40 286 Z" fill="rgba(0,0,0,.12)"/>` : '';
-  let print = '';
   const pr = p.print;
+  let art = '';
   if (pr.type === 'text') {
-    print = pr.lines.map((t, i) => `<text x="150" y="${pr.y + i * pr.size * 1.08}" text-anchor="middle" font-family="${pr.serif ? "'Berling',Georgia,serif" : "Inter,Arial,sans-serif"}" font-weight="${pr.serif ? 700 : 600}" font-size="${pr.size}" letter-spacing="${pr.serif ? 0 : 3}" fill="${pr.ink}">${t}</text>`).join('');
+    art = `<div class="ptext${pr.serif ? ' serif' : ''}" style="color:${pr.ink};font-size:${pr.size}cqw;top:${pr.y}%">${pr.lines.map(t => `<span>${t}</span>`).join('')}</div>`;
   } else if (pr.type === 'logo') {
-    const x = pr.left ? 168 : 150 - pr.w / 2;
-    print = `<image href="../dpc-logo.svg" x="${x}" y="${pr.y}" width="${pr.w}" height="${pr.w * 27 / 215}" ${dark || pr.light ? `filter="url(#${id}inv)"` : ''}/>`;
+    art = `<img class="plogo${pr.left ? ' left' : ''}" src="../dpc-logo.svg" alt="" style="width:${pr.w}%;top:${pr.y}%;${dark || pr.light ? 'filter:invert(1) brightness(1.6)' : ''}">`;
   } else if (pr.type === 'crest') {
-    print = `<clipPath id="${id}c"><circle cx="150" cy="${pr.y + pr.w / 2}" r="${pr.w / 2}"/></clipPath><image href="../img/crest.jpg" x="${150 - pr.w / 2}" y="${pr.y}" width="${pr.w}" height="${pr.w}" clip-path="url(#${id}c)" style="mix-blend-mode:multiply"/>`;
+    art = `<img class="pcrest" src="../img/crest.jpg" alt="" style="width:${pr.w}%;top:${pr.y}%">`;
   }
-  return `<svg viewBox="0 0 300 350" aria-hidden="true">
-  <defs>
-    <clipPath id="${id}b"><path d="${body}"/></clipPath>
-    <linearGradient id="${id}s" x1="0" x2="1">
-      <stop offset="0" stop-color="#000" stop-opacity=".22"/><stop offset=".18" stop-color="#000" stop-opacity=".04"/>
-      <stop offset=".5" stop-color="#fff" stop-opacity="${dark ? .06 : .10}"/><stop offset=".82" stop-color="#000" stop-opacity=".05"/>
-      <stop offset="1" stop-color="#000" stop-opacity=".24"/>
-    </linearGradient>
-    <linearGradient id="${id}v" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#000" stop-opacity=".10"/><stop offset=".25" stop-color="#000" stop-opacity="0"/>
-      <stop offset=".9" stop-color="#000" stop-opacity=".03"/><stop offset="1" stop-color="#000" stop-opacity=".12"/>
-    </linearGradient>
-    <filter id="${id}blur"><feGaussianBlur stdDeviation="5"/></filter>
-    <filter id="${id}n" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="${uid}"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .09 0"/></filter>
-    <filter id="${id}inv"><feColorMatrix type="matrix" values="-1 0 0 0 1  0 -1 0 0 1  0 0 -1 0 1  0 0 0 1 0"/></filter>
-  </defs>
-  <!-- hanger -->
-  <path d="M150 6 q-9 0 -9 8 q0 6 9 9" fill="none" stroke="#b9b9b9" stroke-width="3" stroke-linecap="round"/>
-  <path d="M70 46 Q150 14 230 46" fill="none" stroke="#7a5638" stroke-width="7" stroke-linecap="round"/>
-  <path d="M70 44 Q150 12 230 44" fill="none" stroke="#a37752" stroke-width="2.5" stroke-linecap="round" opacity=".7"/>
-  <!-- body -->
-  <path d="${body}" fill="${p.color}"/>
-  <g clip-path="url(#${id}b)">
-    ${print}
-    ${ribs}
-    <rect width="300" height="350" fill="url(#${id}s)" style="mix-blend-mode:multiply"/>
-    <rect width="300" height="350" fill="url(#${id}v)"/>
-    <g filter="url(#${id}blur)" opacity="${dark ? .5 : .7}">
-      <path d="M96 150 Q104 240 92 330" stroke="#000" stroke-opacity=".16" stroke-width="10" fill="none"/>
-      <path d="M204 160 Q196 250 210 330" stroke="#000" stroke-opacity=".14" stroke-width="12" fill="none"/>
-      <path d="M150 230 Q146 280 152 332" stroke="#000" stroke-opacity=".08" stroke-width="8" fill="none"/>
-      <path d="M120 60 Q150 90 180 60" stroke="#000" stroke-opacity=".12" stroke-width="10" fill="none"/>
-      <path d="M128 170 Q132 250 126 330" stroke="#fff" stroke-opacity="${dark ? .05 : .25}" stroke-width="10" fill="none"/>
-    </g>
-    <rect width="300" height="350" filter="url(#${id}n)"/>
-  </g>
-  <!-- collar rib and stitching -->
-  <path d="M112 30 Q150 56 188 30" fill="none" stroke="${shade(p.color, -0.18)}" stroke-width="7"/>
-  <path d="M114 33 Q150 58 186 33" fill="none" stroke="rgba(255,255,255,${dark ? .08 : .35})" stroke-width="1"/>
-  <path d="M68 110 L66 128 M232 110 L234 128" stroke="rgba(0,0,0,.18)" stroke-width="1" stroke-dasharray="3 3"/>
-  <path d="M70 322 Q150 331 230 322" fill="none" stroke="rgba(0,0,0,.18)" stroke-width="1" stroke-dasharray="3 3"/>
-  <path d="${body}" fill="none" stroke="rgba(0,0,0,.14)" stroke-width="1"/>
-</svg>`;
+  return `<div class="tee${dark ? ' dark' : ''}" style="--tint:${p.color}">
+    <img class="base" src="img/tee.png" alt="" draggable="false">
+    <span class="tint"></span>
+    <div class="print">${art}</div>
+    <img class="shade" src="img/tee-body.png" alt="" draggable="false">
+  </div>`;
 }
 function luminance(hex) { const n = parseInt(hex.slice(1), 16); return ((n >> 16) * .299 + (n >> 8 & 255) * .587 + (n & 255) * .114) / 255; }
 function shade(hex, f) { const n = parseInt(hex.slice(1), 16); const c = s => Math.max(0, Math.min(255, Math.round(s + (f < 0 ? s : 255 - s) * f))); return `rgb(${c(n >> 16)},${c(n >> 8 & 255)},${c(n & 255)})`; }
