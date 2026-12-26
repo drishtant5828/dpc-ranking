@@ -113,5 +113,6 @@
   addEventListener('click', e => { if (on() && e.target.closest?.('#gWa,#gQr,#gCopy,a[href*="wa.me"]')) { e.preventDefault(); e.stopPropagation(); alert('This is sample data, so there is nothing real to open or send here.'); } }, true);
   if (/\/(wrapped|play)\//.test(location.pathname)) return;
   addEventListener('DOMContentLoaded', () => { document.head.insertAdjacentHTML('beforeend', '<style>.demo{position:absolute;top:calc(20px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:4;min-height:44px;padding:0 15px;border:0;border-radius:22px;background:rgba(20,20,22,.72);color:#fff;font:600 13px system-ui,-apple-system,sans-serif;white-space:nowrap;box-shadow:inset 0 0 0 .5px #ffffff40;transition:opacity .2s}body:has(.hd,.ttl.on,.note.on,.dim.on) .demo{opacity:0;pointer-events:none}@media(max-width:345px){.demo{font-size:12px;padding:0 11px}}</style>');
-    const b = document.createElement('button'); b.className = 'demo'; b.textContent = 'Sample. Log in'; b.onclick = () => { leave(); location.href = '../app/?real#login'; }; document.body.append(b); });
+    const b = document.createElement('button'); b.className = 'demo'; b.textContent = 'Sample. Log in'; b.onclick = () => { leave(); location.href = '../app/?real#login'; }; document.body.append(b);
+    document.addEventListener('scroll', e => { if (e.target.id === 'view') b.style.visibility = e.target.scrollTop > 20 ? 'hidden' : ''; }, true); });
 })();

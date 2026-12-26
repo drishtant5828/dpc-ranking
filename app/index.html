@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><script src="../demo.js?v=6"></script><script src="../errors.js?v=1"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="theme-color" content="#0a0a0b">
+<!doctype html><html lang="en"><head><script src="../demo.js?v=7"></script><script src="../errors.js?v=1"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="theme-color" content="#0a0a0b">
 <title>DPC app · Delhi//PadelCollective</title><link rel="icon" type="image/svg+xml" href="../logo.svg?v=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../tokens.css?v=3">
@@ -143,7 +143,7 @@ a.pan.wrapcard:not(.opt){background:var(--glass)}
 .fill{height:8px;border-radius:4px;background:rgba(255,255,255,.14);overflow:hidden}.fill i{display:block;height:100%;border-radius:4px;background:#fff}
 .ptn{margin:0;padding:0 17px}.ptn summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;padding:16px 0;font-weight:600;font-size:15px}.ptn summary::-webkit-details-marker{display:none}.ptn label{display:block;padding-bottom:4px}.av.add{box-shadow:none;border-color:rgba(255,255,255,.4)}
 .hero.home{min-height:clamp(104px,19vh,165px)}
-.h.mine{margin-top:0}.h.mine button{color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.7)}
+.h.mine{margin:0 18px 4px;min-height:46px;align-items:center}.h.mine h2{font-size:18px}
 /* top bar on every screen but Home */
 .hd{position:sticky;top:calc(-1*env(safe-area-inset-top));z-index:3;display:flex;align-items:center;margin:0 -12px 6px;padding:8px 66px 8px 14px;min-height:60px}.hd::before{content:"";position:absolute;inset:-30px 0 -14px;background:linear-gradient(rgba(10,10,11,.97) 68%,rgba(10,10,11,0));opacity:.62;transition:opacity .2s;pointer-events:none}.hd.on::before{opacity:1}.hd>*{position:relative}.hd .ic{flex:none}.hd h1{flex:1;min-width:0;margin:0 0 0 8px;text-align:center;font-size:19px;line-height:1.2;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 10px rgba(0,0,0,.8)}
 .pic.games,.pic.board,.pic.game,.pic.notes,.pic.event{height:300px}.hero.num{min-height:0;padding:6px 12px 20px}.tip{text-align:center;margin-top:10px}.btn:disabled{opacity:.55}.form .hd+label{margin-top:14px}.wel .hd{margin-bottom:18px}.wel .hd h1{font-size:19px}.lab .chip+.chip{margin-left:6px}
@@ -159,7 +159,7 @@ a.pan.wrapcard:not(.opt){background:var(--glass)}
 /* red court: only the plain corner of the photo (the rest has a player's legs and leaf shadows) */
 .pic:not(.me,.player),.pic:not(.me,.player) b{background-size:227% auto}.pic.welcome,.pic.welcome b{background-size:340% auto}
 </style></head><body>
-<main class="phone"><div class="pic" id="pic"><b></b></div><div id="view" class="view"></div><div class="ttl" id="ttl" aria-hidden="true"></div><nav class="bar" id="bar"></nav><div class="dim" id="dim"></div><div class="sheet" id="sheet"></div>
+<main class="phone"><div class="pic" id="pic"><b></b></div><div id="view" class="view"></div><nav class="bar" id="bar"></nav><div class="dim" id="dim"></div><div class="sheet" id="sheet"></div>
 <button class="note" id="note"><img src="../logo.svg" alt=""><span><b></b><p></p></span></button>
 <div class="splash on" id="splash"><svg viewBox="4 4 22 24"><path d="M13.500 8 L9 24"/><path d="M21 8 L16.500 24"/></svg></div></main>
 <script>
@@ -280,8 +280,8 @@ function status(){const L=games||[],day=d=>fmt(d).replace(/^\w+,? /,''),a=(g,p,e
   wait:L.filter(g=>(g.status==='pending'||g.status==='disputed')&&!waiting(g)).map(g=>a(g,day(g.date))),
   done:L.filter(g=>g.status==='confirmed').map(g=>a(g,day(g.date)))}}
 // Your next game is left out here: it lives in notifications.
-function yours(){const S=status(),R=[...S.check,...S.next.slice(1,2),...S.wait.slice(0,1),...S.done.slice(0,1)];
-  return R.length?`<div class="h mine"><h2>Your games</h2><button data-to="games/mine">See all</button></div><div class="pan" style="padding:14px 0">${R.map(x=>gm(...x)).join('')}</div>`:''}
+function yours(){const S=status(),R=[...S.check,...S.next.slice(1,2),...S.wait.slice(0,1),...S.done.slice(0,1)].slice(0,2);
+  return R.length?`<div class="pan" style="padding:4px 0 14px"><div class="h mine"><h2>Your games</h2><button data-to="games/mine">See all</button></div>${R.map(x=>gm(...x)).join('')}</div>`:''}
 
 // ── any player: what the public leaderboard says, and your own games with them ──
 const pl=n=>`data-p="${esc(n)}" role="button" tabindex="0"`;
@@ -330,7 +330,7 @@ welcome:()=>`<div class="wel"><h1>Delhi's padel community</h1><p>Find games. Tra
 login:()=>`<div class="wel" style="justify-content:flex-start;padding-top:calc(20px + env(safe-area-inset-top))">${head('Log in')}<form class="form" id="lf" novalidate><label>Phone number<input class="find" name="phone" type="tel" inputmode="tel" autocomplete="username" placeholder="98xxxxxxxx"></label><label>Password<input class="find" name="password" type="password" autocomplete="current-password"></label><p class="er" role="alert" style="margin:0"></p><button class="btn w">Log in</button><a class="look" style="line-height:46px" target="_blank" rel="noopener" href="https://www.padelcollectiveindia.com/login/?tab=forgot">Forgot password?</a></form></div>`,
 home(){const u=me&&mine(),n=feed().filter(x=>x.new).length;
 return`<div class="top">${me?`<button data-to="me" aria-label="Your profile">${av(me.name,1)}</button>`:''}<div class="g"></div>${KEY?`<button class="ic" data-to="notes" aria-label="Notifications${n?`, ${n} new`:''}">${ic('bell')}${n?`<i>${n}</i>`:''}</button>`:'<button class="btn s" data-to="login">Log in</button>'}</div>
-<div class="hero home"><h1>${me?'Hi '+esc(first(me.name)):'Welcome'}</h1><p>${me?(+u.r?'Rating '+u.r:'No rating yet'):KEY?(bad.me?"Couldn't load your stats":'Loading…'):''}</p></div>
+<div class="hero home"><h1>${me?'Hi '+esc(first(me.name)):'Welcome'}</h1>${me||!KEY?'':`<p>${bad.me?"Couldn't load your stats":'Loading…'}</p>`}</div>
 <div>${yours()}${panel()}
 ${me&&games&&!yours()?stand():''}
 <div class="h"><h2>Play</h2></div><div class="acts"><a href="../play/" data-in>${ic('score',26)}Add score</a><a href="../play/?plan" data-in>${ic('games',26)}Plan game</a><button data-to="board">${ic('board',26)}Ranking</button><a target="_blank" rel="noopener" href="https://www.padelcollectiveindia.com/coaching/">${ic('coach',26)}Coaching</a></div>
@@ -367,7 +367,7 @@ const go=h=>{if(location.hash.slice(1)===h)draw();else location.hash=h};
 $('bar').innerHTML='<i class="glide"></i>'+[['home','Home'],['games','Games'],['plus',''],['board','Leaderboard'],['me','Profile']].map(([k,t])=>k==='plus'?`<button class="plus" data-do="sheet" aria-label="Add a game"><span>${ic('plus',26)}</span></button>`:`<button data-to="${k}">${ic(k)}<em>${t}</em></button>`).join('');
 function tabs(p){const b=$('bar'),on={game:'games',event:'games',notes:'home',player:'board'}[p]||p;b.classList.toggle('off',p==='welcome'||p==='login');b.querySelectorAll('[data-to]').forEach((x,i)=>{const y=x.dataset.to===on;x.classList.toggle('on',y);y?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current');if(y)b.style.setProperty('--at',i>1?i+1:i)});b.querySelector('[data-to=home]').classList.toggle('dot',on!=='home'&&(games||[]).some(waiting))}
 function draw(anim=true){let[p,a]=(location.hash.slice(1)||page()).split('/');if(!V[p])p='home';if(!KEY&&(NEED.includes(p)||a==='mine'||a==='open'))return location.replace('#login');if(KEY&&(p==='login'||p==='welcome'))return location.replace('#home');
-const v=$('view'),top=v.scrollTop,open=anim?[]:[...v.querySelectorAll('details')].map(d=>d.open);v.innerHTML=V[p](a&&decodeURIComponent(a));v.className='view';if(anim){void v.offsetWidth;v.classList.add('in');v.scrollTop=0;$('bar').classList.remove('mini');$('ttl').classList.remove('on')}else{v.scrollTop=top;v.querySelectorAll('details').forEach((d,i)=>d.open=open[i])}
+const v=$('view'),top=v.scrollTop,open=anim?[]:[...v.querySelectorAll('details')].map(d=>d.open);v.innerHTML=V[p](a&&decodeURIComponent(a));v.className='view';if(anim){void v.offsetWidth;v.classList.add('in');v.scrollTop=0;$('bar').classList.remove('mini')}else{v.scrollTop=top;v.querySelectorAll('details').forEach((d,i)=>d.open=open[i])}
 v.querySelectorAll('.tiles .on').forEach(o=>o.parentNode.scrollLeft=o.offsetLeft-100);
 const pic=$('pic'),im={home:[CLAY,'0% 18%'],games:[CLAY,'0% 18%'],game:[CLAY,'0% 18%'],event:[CLAY,'0% 18%'],board:[CLAY,'0% 18%'],notes:[CLAY,'0% 18%'],me:[BALL,'78% 100%'],player:[BALL,'78% 100%'],welcome:[CLAY,'0% 18%']}[p];pic.className='pic '+p+(im?'':' off');pic.style.opacity='';if(im&&pic.dataset.u!==im[0]){pic.dataset.u=im[0];const b=pic.firstChild,I=new Image();b.className='';b.style.backgroundImage='';pic.style.backgroundImage=`url("${im[0].replace('w=2000','w=40')}")`;I.onload=()=>{if(pic.dataset.u!==im[0])return;b.style.backgroundImage=`url("${im[0]}")`;b.className='on'};I.src=im[0]}if(im)pic.style.backgroundPosition=pic.firstChild.style.backgroundPosition=im[1]
 v.querySelector('.hd')?.classList.toggle('on',v.scrollTop>6);tabs(p);
@@ -398,7 +398,7 @@ Object.entries({dpcDashKey:a.key||'',dpcPlayerSession:JSON.stringify(a.player),d
 catch(e){window.DPC?.report('App: login',e);er.textContent="Couldn't reach DPC. Check your connection and try again."}finally{b.disabled=false;b.textContent='Log in'}});
 // Scrolling down shrinks the tab bar and moves the title up top; scrolling up brings the bar back.
 let lastY=0;$('view').addEventListener('scroll',e=>{const v=e.target,y=v.scrollTop,end=y+v.clientHeight>v.scrollHeight-30;if(y<40)$('bar').classList.remove('mini');else if(Math.abs(y-lastY)>6&&!end)$('bar').classList.toggle('mini',y>lastY);if(Math.abs(y-lastY)>6||y<40)lastY=y;
-v.querySelector('.hd')?.classList.toggle('on',y>6);const h=page()==='home'&&v.querySelector('h1');$('ttl').textContent=h?h.textContent:'';$('ttl').classList.toggle('on',!!h&&!!$('ttl').textContent&&h.getBoundingClientRect().bottom<$('view').getBoundingClientRect().top+12);
+v.querySelector('.hd')?.classList.toggle('on',y>6);
 $('pic').style.opacity=y>4?Math.max(0,1-y/260):''});
 document.addEventListener('input',e=>{if(e.target.id!=='find')return;find=e.target.value;const c=e.target.selectionStart;draw(false);const f=$('find');f.focus();f.setSelectionRange(c,c)});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches?.('[role=button]'))e.target.click()});
