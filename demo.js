@@ -80,8 +80,8 @@
     pg_correct: (a, g) => Object.assign(g, { was: g.rounds, rounds: a.rounds, note: a.note, scored_by_seat: g.you, scored_at: iso(0) }),
     pg_delete: (a, g) => { G = G.filter(x => x !== g); return null; }, pg_leave: (a, g) => { g.seats = g.seats.filter(s => s.seat !== g.you); g.you = null; return null; } };
   // the same games for a real login, marked as samples
-  let X; if (!demo) { try { X = JSON.parse(SS.getItem('dpcSmp')); } catch (e) {}
-    X = X || [...[['RK Puram', 1, '8:30 PM', 3], ['South Ex', 2, '7 AM', 2], ['South Ex', 4, '6 PM', 2], ['RK Puram', 5, '9 PM', 1]].map(([p, d, time, n], i) => ({ ...game('smp' + i, { date: day(d), time, place: p + ' (sample)' }, pals.slice(i * 3, i * 3 + n), null), my_rating: null })),
+  let X; if (!demo) { try { X = JSON.parse(SS.getItem('dpcSmp2')); } catch (e) {}
+    X = X || [...[['RK Puram', 1, '8:30 PM', 3], ['South Ex', 2, '7 AM', 2], ['South Ex', 4, '6 PM', 2], ['RK Puram', 5, '9 PM', 1]].map(([p, d, time, n], i) => ({ ...game('smp' + i, { date: day(d), time, place: p }, pals.slice(i * 3, i * 3 + n), null), sample: true, my_rating: null })),
       ...G.filter(g => ['s1', 's2', 's5', 's6', 's3'].includes(g.code)).map(g => ({ ...g, code: 'smp-' + g.code, sample: true, my_rating: null }))]; }
   const real = window.fetch;
   window.fetch = async (u, o) => {
@@ -89,13 +89,13 @@
     const fake = /rsvp_inbox/.test(url) ? J(null, 201) : /"(add|remove)RSVP"/.test(o?.body || '') ? J({ ok: true, data: {} }) : null;
     if (fake && (on() || /"event_?id":"ev\d"/i.test(o.body))) { await new Promise(r => setTimeout(r, 400)); return fake; }
     if (!on()) {
-      const f = (url.match(/rpc\/(\w+)/) || [])[1], a = f && o?.body ? JSON.parse(o.body) : {}, g = a.c && X.find(x => x.code === a.c), save = () => SS.setItem('dpcSmp', JSON.stringify(X));
+      const f = (url.match(/rpc\/(\w+)/) || [])[1], a = f && o?.body ? JSON.parse(o.body) : {}, g = a.c && X.find(x => x.code === a.c), save = () => SS.setItem('dpcSmp2', JSON.stringify(X));
       if (g) { if (f === 'pg_leave' || f === 'pg_delete') { X.splice(X.indexOf(g), 1); save(); return J(null); } const v = RPC[f](a, g); save(); return J(v); }
       const r = await real(u, o);
       if (f === 'pg_open') { const l = r.ok ? await r.clone().json().catch(() => []) : []; return l.length || r.status === 400 ? r : J(X.filter(g => !g.you)); }
       // one sample for each kind of game this player doesn't have yet
       if (f === 'pg_mine' && r.ok) { X.forEach(g => { if (g.you) g.seats.find(s => s.seat === g.you).name = who() || 'You'; }); const l = await r.json(), kind = g => g.status === 'pending' ? (g.you === g.scored_by_seat ? 'wait' : 'check') : g.status, have = new Set(l.map(kind)); return J([...X.filter(g => g.you && (g.kept || !have.has(kind(g)))), ...l]); }
-      if (url.includes('games_cache') && r.ok) { const l = await r.json(), e = l.find(x => x.source === 'events'), q = l.find(x => x.source === 'rsvps'); if (e && q && !e.payload.some(x => x.date >= day(0) && x.game !== 'League')) { e.payload.push(...EV.map(x => ({ ...x.e, title: x.e.title + ' (sample)' }))); q.payload.push(...EV.flatMap(x => x.r)); } return J(l); }
+      if (url.includes('games_cache') && r.ok) { const l = await r.json(), e = l.find(x => x.source === 'events'), q = l.find(x => x.source === 'rsvps'); if (e && q && !e.payload.some(x => x.date >= day(0) && x.game !== 'League')) { e.payload.push(...EV.map(x => ({ ...x.e, sample: true }))); q.payload.push(...EV.flatMap(x => x.r)); } return J(l); }
       return r;
     }
     if (new URL(url, location).origin === location.origin || /^(data|blob):/.test(url)) return real(u, o);
@@ -112,6 +112,6 @@
   // ── what would leave the sample: say so instead ──
   addEventListener('click', e => { if (on() && e.target.closest?.('#gWa,#gQr,#gCopy,a[href*="wa.me"]')) { e.preventDefault(); e.stopPropagation(); alert('This is sample data, so there is nothing real to open or send here.'); } }, true);
   if (/\/(wrapped|play)\//.test(location.pathname)) return;
-  addEventListener('DOMContentLoaded', () => { document.head.insertAdjacentHTML('beforeend', '<style>.demo{position:absolute;top:calc(20px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:4;min-height:44px;padding:0 15px;border:0;border-radius:22px;background:rgba(20,20,22,.72);color:#fff;font:600 13px system-ui,-apple-system,sans-serif;white-space:nowrap;box-shadow:inset 0 0 0 .5px #ffffff40;transition:opacity .2s}body:has(.ttl.on,.note.on,.dim.on) .demo{opacity:0;pointer-events:none}@media(max-width:345px){.demo{font-size:12px;padding:0 11px}}</style>');
-    const b = document.createElement('button'); b.className = 'demo'; b.textContent = 'Sample data. Log in'; b.onclick = () => { leave(); location.href = '../app/?real#login'; }; document.body.append(b); });
+  addEventListener('DOMContentLoaded', () => { document.head.insertAdjacentHTML('beforeend', '<style>.demo{position:absolute;top:calc(20px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:4;min-height:44px;padding:0 15px;border:0;border-radius:22px;background:rgba(20,20,22,.72);color:#fff;font:600 13px system-ui,-apple-system,sans-serif;white-space:nowrap;box-shadow:inset 0 0 0 .5px #ffffff40;transition:opacity .2s}body:has(.hd,.ttl.on,.note.on,.dim.on) .demo{opacity:0;pointer-events:none}@media(max-width:345px){.demo{font-size:12px;padding:0 11px}}</style>');
+    const b = document.createElement('button'); b.className = 'demo'; b.textContent = 'Sample. Log in'; b.onclick = () => { leave(); location.href = '../app/?real#login'; }; document.body.append(b); });
 })();
