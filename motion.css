@@ -1,0 +1,56 @@
+/* Loading, tap and save feedback shared by Games, Add your game and Dashboard.
+   Behaviour only: colours, sizes and layout stay in tokens.css and each page. */
+@property --l{syntax:'<length>';inherits:false;initial-value:0px}
+@property --r{syntax:'<length>';inherits:false;initial-value:0px}
+:root{--spring:linear(0,.35 9%,.78 18%,1.03 27%,1.07 34%,1.03 46%,.995 60%,1);--out:cubic-bezier(.16,1,.3,1)}
+@view-transition{navigation:auto}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.16s}
+
+/* taps */
+:is(button,a.cta,.addgame,.bnav-tab,.q-stat.clickable,a.tap){touch-action:manipulation;transition:transform .4s var(--spring),background-color .2s,color .2s,border-color .2s,opacity .2s}
+:is(button,a.cta,.addgame,.bnav-tab,.q-stat.clickable,a.tap):active:not(:disabled){transform:scale(.96);transition-duration:.07s}
+
+/* selected tab glides: motion.js lays a copy in the "on" style over the tabs and clips it to the chosen one */
+.gl{position:absolute;left:0;top:0;pointer-events:none;--l:0px;--r:0px;clip-path:inset(0 var(--r) 0 var(--l) round 99px);transition:--l .34s var(--out),--r .16s var(--out)}
+.gl.back{transition:--l .16s var(--out),--r .34s var(--out)}
+.gl.still{transition:none}
+.gz>.fb.active{background:#fff;color:var(--muted)}
+.gz>.chart-tab.active{background:transparent;color:var(--text-secondary);box-shadow:none}
+.seg.gz>button.on{background:none;color:rgba(0,0,0,.5);box-shadow:none}
+
+/* loading placeholders in the shape of the content */
+.sk{position:relative;overflow:hidden;background:#e6e9f0!important;border-radius:8px;color:transparent!important;border-color:transparent!important}
+.sk::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 20%,rgba(255,255,255,.75) 50%,transparent 80%);transform:translateX(-100%);animation:sk 1.1s linear infinite}
+@keyframes sk{to{transform:translateX(100%)}}
+.reveal{animation:reveal .45s var(--out) both;animation-delay:calc(min(var(--d,0),6)*45ms);-webkit-mask:linear-gradient(100deg,#000 45%,rgba(0,0,0,.25) 55%) 0 0/230% 100%;mask:linear-gradient(100deg,#000 45%,rgba(0,0,0,.25) 55%) 0 0/230% 100%}
+@keyframes reveal{from{-webkit-mask-position:100% 0;mask-position:100% 0;opacity:.35}}
+
+/* button: label swap, saving bar, tick */
+.lab{display:inline-flex;align-items:center;justify-content:center;gap:7px;animation:lab .28s var(--out)}
+@keyframes lab{from{opacity:0;transform:scale(.8);filter:blur(4px)}}
+.ck{width:1.35em;height:1.35em;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;animation:ck .35s .08s var(--out) both}
+@keyframes ck{from{stroke-dashoffset:24}}
+.busy{position:relative;overflow:hidden;pointer-events:none;opacity:1!important}
+.busy::before{content:"";position:absolute;inset:0;background:currentColor;opacity:.16;transform:scaleX(.9);transform-origin:0;animation:busy 2.5s cubic-bezier(.1,.8,.3,1)}
+@keyframes busy{from{transform:scaleX(0)}}
+.okd{opacity:1!important;animation:okd .6s var(--out)}
+@keyframes okd{from{box-shadow:0 0 0 0 var(--accent-glow)}to{box-shadow:0 0 0 12px transparent}}
+.bump{display:inline-block;animation:bump .5s var(--spring)}
+@keyframes bump{from{transform:scale(1.5)}}
+.sfill{transition:width .6s var(--out)}
+
+/* hold to remove: fills while held, drains if let go */
+.hold{position:relative;overflow:hidden;min-height:36px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.hold::before{content:"";position:absolute;inset:0;background:currentColor;opacity:.2;transform:scaleX(0);transform-origin:0;transition:transform .25s var(--out)}
+.hold.on::before{transform:none;transition:transform .8s linear}
+
+/* match card opens in place */
+.match-list .match-expand{display:grid;grid-template-rows:0fr;margin:0;padding:0;border:0;animation:none;visibility:hidden;transition:grid-template-rows .36s var(--out),visibility .36s}
+.match-list .match-expand.open{grid-template-rows:1fr;visibility:visible}
+.match-expand>.mx{overflow:hidden;min-height:0}
+.match-expand>.mx>div{margin-top:14px;padding-top:14px;border-top:1px solid var(--border)}
+
+@media(prefers-reduced-motion:reduce){
+  @view-transition{navigation:none}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}
+}

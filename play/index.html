@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="../errors.js?v=1"></script>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Add your game · //PadelCollectiveIndia</title>
+<link rel="icon" type="image/svg+xml" href="../logo.svg?v=1">
+<meta name="robots" content="noindex"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="../tokens.css?v=3">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:#171513;font-family:var(--font-body);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+.wrap{max-width:520px;margin:0 auto;padding:20px 18px 60px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+.brand{display:flex;align-items:center;color:#171513;text-decoration:none}
+.brand svg{height:17px;width:103px}
+.back{font-size:.8rem;color:rgba(0,0,0,.5);text-decoration:none}
+h1{font-family:var(--font-display);font-size:1.7rem;font-weight:700;line-height:1.1;margin-bottom:6px}
+.sub{color:rgba(0,0,0,.55);font-size:.88rem;margin-bottom:20px}
+.card{background:#fff;border:1px solid rgba(0,0,0,.08);border-radius:14px;padding:18px;margin-bottom:14px;min-width:0}
+.seg{display:flex;background:rgba(0,0,0,.05);border-radius:10px;padding:3px}
+.seg button{flex:1;border:0;background:none;padding:9px 6px;border-radius:8px;font:inherit;font-size:.85rem;font-weight:600;color:rgba(0,0,0,.5);cursor:pointer}
+.seg button.on{background:#fff;color:#171513;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+label,.lbl{display:block;font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(0,0,0,.45);margin:16px 0 6px}
+.card>label:first-child,.card>.lbl:first-child{margin-top:0}
+.inp{display:block;width:100%;min-width:0;max-width:100%;padding:12px 14px;border:1px solid rgba(0,0,0,.14);border-radius:8px;font:inherit;font-size:16px;background:#fff;color:#171513;outline:none}
+input[type=date].inp{-webkit-appearance:none;appearance:none;min-height:48px;text-align:left}
+input[type=date].inp::-webkit-date-and-time-value{text-align:left}
+select.inp{-webkit-appearance:none;appearance:none;padding-right:30px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23999' fill='none' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 12px center}
+.inp:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-light)}
+.two{display:grid;grid-template-columns:1fr;gap:0 10px}
+.sugg{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.sugg button{border:1px solid rgba(0,0,0,.12);background:#fff;border-radius:100px;padding:6px 11px;font:inherit;font-size:.8rem;cursor:pointer}
+.picked{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 14px;border:1px solid var(--accent);background:var(--accent-light);border-radius:8px}
+.picked.me{border-color:transparent}
+.picked button{border:0;background:none;color:rgba(0,0,0,.45);font:inherit;font-size:.8rem;cursor:pointer}
+.hint{font-size:.78rem;color:rgba(0,0,0,.5);margin-top:6px}
+.sc{display:grid;grid-template-columns:minmax(0,1fr) 54px 54px;gap:8px;align-items:center;margin-top:8px}
+.sc .h{font-size:.7rem;font-weight:700;color:rgba(0,0,0,.45);text-transform:uppercase;letter-spacing:.04em;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc .t{font-size:.82rem;color:rgba(0,0,0,.6);font-weight:600;min-width:0}
+.sc .inp{text-align:center;padding:10px 4px}
+.sc select.inp{text-align:left;padding:10px 28px 10px 10px;font-size:14px}
+.chips{display:flex;gap:6px}
+.pchip{flex:1;min-width:0;padding:10px 6px;border-radius:100px;border:1px solid rgba(0,0,0,.14);background:#fff;font:inherit;font-size:.85rem;font-weight:600;text-transform:none;letter-spacing:0;color:rgba(0,0,0,.65);cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pchip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.lvls{display:flex;flex-wrap:wrap;gap:6px}.lvls .pchip{flex:0 0 auto;padding:8px 12px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.tag{font-size:.78rem;font-weight:600;padding:4px 10px;border-radius:100px;background:var(--accent-light);color:var(--accent)}
+.teams{display:grid;grid-template-columns:minmax(0,1fr) 30px minmax(0,1fr);align-items:center;margin-top:12px}
+.tile{border-radius:12px;padding:12px;font-size:.92rem;font-weight:600;line-height:1.45;overflow-wrap:anywhere}
+.tile small{display:block;font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;margin-bottom:3px}
+.ta{background:rgba(44,79,143,.08);border:1px solid rgba(44,79,143,.3)}.ta small{color:#2c4f8f}
+.tb{background:rgba(196,98,45,.08);border:1px solid rgba(196,98,45,.3)}.tb small{color:#c4622d}
+.vs{text-align:center;font-size:.72rem;font-weight:700;color:rgba(0,0,0,.4)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;flex:none}.d0{background:#2c4f8f}.d1{background:#c4622d}
+.sb{border:1px solid rgba(0,0,0,.1);border-radius:12px;overflow:hidden;background:#fff}
+.sbr{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,46px);gap:6px;align-items:center;padding:8px 10px}
+.gcard .sbr{grid-template-columns:minmax(0,1fr) 56px}
+.sbr+.sbr{border-top:1px solid rgba(0,0,0,.07)}
+.sbh{font-size:.68rem;font-weight:700;color:rgba(0,0,0,.4);text-align:center;padding:8px 10px 0}.sbh+.sbr{border-top:0}
+.tn{display:flex;align-items:center;font-size:.85rem;font-weight:600;line-height:1.3;min-width:0;overflow-wrap:anywhere}
+.inp.box{text-align:center;padding:10px 2px;font-size:1.05rem;font-weight:700;font-variant-numeric:tabular-nums}
+.gcard{border:1px solid rgba(0,0,0,.1);border-radius:12px;padding:10px;margin-top:10px}
+.gcard .sb{margin-top:8px}
+.gh{display:flex;justify-content:space-between;align-items:baseline;font-size:.75rem;color:rgba(0,0,0,.45);margin-bottom:8px}.gh b{font-size:.9rem;color:#171513}
+.link{border:0;background:none;color:var(--accent);font:inherit;font-size:.85rem;font-weight:600;cursor:pointer;margin-top:10px}
+.cta{display:block;width:100%;margin-top:18px;padding:14px;border:0;border-radius:100px;background:var(--accent);color:#fff;font:inherit;font-weight:700;font-size:.9rem;cursor:pointer;text-align:center;text-decoration:none}
+.qrd{margin:auto;border:0;border-radius:20px;padding:26px 22px 22px;width:min(360px,92vw);text-align:center;background:#fff}
+.qrd::backdrop{background:rgba(10,10,10,.6)}
+.qrd h2{margin:4px 0 4px;font-size:1.25rem}
+.qrx{position:absolute;top:10px;right:12px;border:0;background:none;font-size:1.6rem;line-height:1;color:rgba(0,0,0,.45);cursor:pointer}
+.qrbox{margin:16px auto 14px;width:min(250px,70vw);aspect-ratio:1}.qrbox svg{width:100%;height:100%;display:block}
+.qrs{font-size:.88rem;line-height:1.6;margin-bottom:6px}
+.inp.box.chg{border-color:#c4622d;background:rgba(196,98,45,.08);color:#c4622d}
+.sb.one .sbr{grid-template-columns:minmax(0,1fr) 56px}
+.cta.wa{background:#1f8f4e}.cta.ghost{background:#fff;color:#171513;border:1px solid rgba(0,0,0,.14)}
+.cta:disabled{opacity:.55}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+.msg{margin-top:12px;font-size:.85rem;padding:10px 12px;border-radius:8px}
+.msg.err{background:#fdecea;color:#a2281c}.msg.ok{background:#e7f5ec;color:#1d6b3c}
+.rnd{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;padding:11px 0;border-top:1px solid rgba(0,0,0,.07)}
+.rnd:first-child{border-top:0}
+.rnd .tm{font-size:.88rem;color:rgba(0,0,0,.5)}.rnd .tm.won{color:#171513;font-weight:700}
+.rnd .tm:last-child{text-align:right}
+.rnd .s{font-variant-numeric:tabular-nums;font-weight:600;font-size:.9rem;text-align:center;white-space:nowrap}
+.ppl div{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid rgba(0,0,0,.07);font-size:.9rem}
+.ppl div:first-child{border-top:0}
+.ppl .r{color:rgba(0,0,0,.45);font-size:.78rem}
+.ppl .st{font-size:.82rem;color:rgba(0,0,0,.5);text-align:right;flex:none}
+.ppl .yes{color:#1d6b3c;font-weight:600}.ppl .no{color:#a2281c;font-weight:600}
+.chip{display:inline-block;font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:4px 9px;border-radius:100px;background:rgba(0,0,0,.06);color:rgba(0,0,0,.6);white-space:nowrap}
+.chip.confirmed{background:#e7f5ec;color:#1d6b3c}.chip.pending,.chip.you{background:#fff6dc;color:#8a6500}.chip.disputed{background:#fdecea;color:#a2281c}
+.glist a{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;color:inherit;text-decoration:none;border-top:1px solid rgba(0,0,0,.07)}
+.glist a:first-child{border-top:0}
+.glist small{display:block;color:rgba(0,0,0,.5);font-size:.78rem}
+.check{display:flex;gap:8px;align-items:center;font-size:.85rem;margin-top:4px;color:rgba(0,0,0,.65)}
+.empty{color:rgba(0,0,0,.45);font-size:.88rem}
+.acts{display:flex;align-items:center;gap:8px;flex:none}
+.drop{border:1px solid rgba(162,40,28,.3);background:#fff;color:#a2281c;border-radius:100px;padding:5px 11px;font:inherit;font-size:.78rem;font-weight:600;cursor:pointer}
+.er{color:#a2281c;font-size:.78rem;margin-top:5px}
+.inp.bad{border-color:#a2281c;background:#fdecea}
+.cf{margin:auto;border:0;border-radius:18px;padding:22px 20px 18px;width:min(380px,92vw);background:#fff}
+.cf::backdrop{background:rgba(10,10,10,.55)}
+.cf h2{font-size:1.15rem;margin-bottom:8px}
+.cf .r{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid rgba(0,0,0,.07);font-size:.88rem}
+.cf .r span:first-child{color:rgba(0,0,0,.5);flex:none}
+.cf .r span:last-child{text-align:right}
+.cta.danger{background:#fff;color:#a2281c;border:1px solid rgba(162,40,28,.35)}
+@media (min-width:900px){
+  .wrap{max-width:1040px;padding:32px 32px 80px}
+  h1{font-size:2.2rem}
+  .cols{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:start}
+  .two{grid-template-columns:1fr 1fr}
+}
+</style>
+<link rel="stylesheet" href="../motion.css?v=1">
+<script>const APP = true; if (APP) document.write('<link rel="stylesheet" href="../app/dark.css">');</script>
+<script src="../motion.js?v=1"></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="dpc-logo" viewBox="0 0 164 27">
+    <path d="M51.6564 21.3597L58.333 4.76935H60.2214L53.5448 21.3597H51.6564ZM59.9442 21.3597L66.6208 4.76935H68.5091L61.8326 21.3597H59.9442Z" fill="currentColor" transform="translate(-51 0)"/>
+    <path d="M70.0154 21.1957V20.528C71.4619 20.5058 71.8625 19.9717 71.8625 18.7255V7.82089C71.8625 6.57465 71.4619 6.04055 70.0154 6.0183V5.35067C70.772 5.39518 71.8625 5.41743 72.7972 5.41743C73.9766 5.41743 75.1561 5.35067 76.3356 5.35067C80.6974 5.35067 82.2329 7.28679 82.2329 9.84602C82.2329 12.4275 80.5416 13.9853 76.4468 13.9853C75.8015 13.9853 75.0226 13.963 74.6665 13.9185V18.7255C74.6665 19.9717 75.0671 20.5058 76.5136 20.528V21.1957C74.7333 21.1512 73.9766 21.1289 73.2645 21.1289C72.5524 21.1289 71.7957 21.1512 70.0154 21.1957ZM74.6665 6.10731V12.9839C75.0893 13.0729 75.6902 13.1396 76.1353 13.1396C78.1382 13.1396 79.3399 12.2272 79.3399 10.0686C79.3399 8.42175 78.5165 6.0183 75.6234 6.0183C75.2229 6.0183 74.9781 6.04055 74.6665 6.10731ZM91.9469 19.4598V20.1275C91.6798 20.1275 89.4989 20.9509 88.6533 21.3514C88.4307 20.9954 88.3195 20.4613 88.2972 20.1275C87.0065 21.0176 85.649 21.3514 84.8256 21.3514C83.5126 21.3514 82.3553 20.172 82.3553 19.0815C82.3553 17.1454 84.1579 16.2552 88.1637 15.7656V13.696C88.1637 12.4275 87.2513 11.9602 86.4279 11.9602C85.7825 11.9602 85.1149 12.1827 85.1149 13.0729C85.1149 13.2954 85.2261 13.696 85.4264 14.1188L82.9339 15.1203C82.6669 14.7197 82.5779 14.3636 82.5779 13.963C82.5779 12.2495 85.4709 11.0255 87.7186 11.0255C88.9871 11.0255 90.7007 11.9379 90.7007 14.0521V19.1038C90.7007 19.5934 90.8342 19.6824 91.168 19.6824C91.2793 19.6824 91.4351 19.6601 91.9469 19.4598ZM88.1637 18.7477V16.3443C86.2276 16.5445 85.0703 17.457 85.0703 18.4361C85.0703 19.4376 85.649 20.0607 86.6059 20.0607C87.1845 20.0607 87.8076 19.9049 88.2082 19.5934C88.1859 19.3931 88.1637 19.0593 88.1637 18.7477ZM98.8779 5.84026V5.17264C99.8348 5.17264 101.927 4.63853 102.995 4.1712V19.3041C102.995 19.7491 103.173 19.9494 103.574 19.9494C103.818 19.9494 103.996 19.8604 104.241 19.7269V20.3945C103.596 20.3945 101.66 21.1289 100.858 21.485C100.703 21.2179 100.525 20.7061 100.458 20.3278C99.5455 20.9731 98.4105 21.3514 97.2756 21.3514C94.7831 21.3514 92.6244 19.3041 92.6244 16.6113C92.6244 13.518 94.8276 11.0255 97.7652 11.0255C99.0114 11.0255 99.5455 11.1368 100.458 11.4928V6.44113C100.458 6.04055 100.302 5.75125 99.5677 5.75125C99.2562 5.75125 99.1004 5.7735 98.8779 5.84026ZM100.458 19.6601V12.6055C99.6345 11.9602 98.9224 11.6931 97.9877 11.6931C96.2741 11.6931 95.2504 13.2509 95.2504 15.4096C95.2504 17.5905 96.697 20.0607 98.8779 20.0607C99.6123 20.0607 100.102 19.8159 100.458 19.6601ZM114.451 18.5919L114.584 20.3278C113.449 21.0844 112.181 21.3514 110.645 21.3514C107.018 21.3514 105.371 18.9925 105.371 16.411C105.371 12.6501 108.019 11.0255 110.645 11.0255C112.359 11.0255 114.651 12.1159 114.651 15.8547H108.086C108.108 19.126 110.111 20.5058 111.558 20.5058C112.559 20.5058 113.538 20.0384 114.451 18.5919ZM108.086 15.187H111.936C111.936 13.0729 111.691 11.6931 110.111 11.6931C108.375 11.6931 108.108 13.3844 108.086 15.187ZM115.484 21.1957V20.528H115.662C116.352 20.528 116.753 20.1942 116.753 19.4821V6.64141C116.753 5.99604 116.597 5.72899 116.018 5.72899C115.774 5.72899 115.573 5.7735 115.395 5.81801V5.15038C116.731 4.9946 117.977 4.66079 119.29 4.1712V19.4821C119.29 20.1942 119.69 20.528 120.38 20.528H120.558V21.1957C119.846 21.1734 118.711 21.1289 118.021 21.1289C117.331 21.1289 116.197 21.1734 115.484 21.1957ZM137.234 6.3076V10.2911H136.655C136.166 7.0865 133.451 5.90703 130.78 5.90703C127.82 5.90703 124.95 8.24372 124.95 12.561C124.95 16.7448 127.353 20.5503 131.203 20.5503C132.872 20.5503 135.476 19.5711 137.39 16.5445L137.59 19.1705C135.253 20.8619 132.872 21.485 130.491 21.485C122.791 21.485 121.656 15.5208 121.656 13.0951C121.656 9.48995 124.215 5.06136 131.136 5.06136C132.538 5.06136 135.12 5.46194 137.234 6.3076ZM141.282 14.8087C141.282 16.5445 141.794 20.5948 144.308 20.5948C146.111 20.5948 146.489 19.1928 146.489 17.8575C146.489 15.9214 146 11.7821 143.574 11.7821C141.482 11.7821 141.282 13.3844 141.282 14.8087ZM138.656 16.411C138.656 12.6501 141.304 11.0255 143.93 11.0255C146.556 11.0255 149.204 12.6501 149.204 16.411C149.204 18.9925 147.291 21.3514 143.93 21.3514C140.303 21.3514 138.656 18.7255 138.656 16.411ZM150.03 21.1957V20.528H150.208C150.898 20.528 151.298 20.1942 151.298 19.4821V6.64141C151.298 5.99604 151.142 5.72899 150.564 5.72899C150.319 5.72899 150.119 5.7735 149.941 5.81801V5.15038C151.276 4.9946 152.522 4.66079 153.835 4.1712V19.4821C153.835 20.1942 154.236 20.528 154.926 20.528H155.104V21.1957C154.392 21.1734 153.257 21.1289 152.567 21.1289C151.877 21.1289 150.742 21.1734 150.03 21.1957ZM155.778 21.1957V20.528H155.956C156.646 20.528 157.047 20.1942 157.047 19.4821V6.64141C157.047 5.99604 156.891 5.72899 156.313 5.72899C156.068 5.72899 155.867 5.7735 155.689 5.81801V5.15038C157.025 4.9946 158.271 4.66079 159.584 4.1712V19.4821C159.584 20.1942 159.984 20.528 160.674 20.528H160.852V21.1957C160.14 21.1734 159.005 21.1289 158.315 21.1289C157.626 21.1289 156.491 21.1734 155.778 21.1957ZM170.763 18.5919L170.896 20.3278C169.761 21.0844 168.493 21.3514 166.957 21.3514C163.33 21.3514 161.683 18.9925 161.683 16.411C161.683 12.6501 164.331 11.0255 166.957 11.0255C168.671 11.0255 170.963 12.1159 170.963 15.8547H164.398C164.42 19.126 166.423 20.5058 167.87 20.5058C168.871 20.5058 169.85 20.0384 170.763 18.5919ZM164.398 15.187H168.248C168.248 13.0729 168.003 11.6931 166.423 11.6931C164.687 11.6931 164.42 13.3844 164.398 15.187ZM180.587 11.5151L180.72 14.1411H180.208C180.053 13.2954 179.14 11.6931 177.315 11.6931C175.713 11.6931 174.578 12.9394 174.578 15.2315C174.578 17.4125 176.002 20.5058 178.161 20.5058C179.229 20.5058 180.275 19.7269 180.831 18.9035V20.4168C179.897 20.8841 178.628 21.3514 177.271 21.3514C173.599 21.3514 171.952 18.9925 171.952 16.411C171.952 12.6501 174.6 11.0255 177.271 11.0255C178.272 11.0255 179.563 11.1813 180.587 11.5151ZM182.921 18.4139V12.2717H181.118V11.6041C182.253 10.9365 184.479 9.20065 185.458 7.97667V11.248H188.484L188.128 12.2717H185.458V18.6587C185.458 19.3263 185.769 19.8827 186.548 19.8827C187.038 19.8827 187.55 19.5711 188.017 19.126L188.395 19.7491L185.97 21.2847C185.792 21.3292 185.614 21.3514 185.458 21.3514C184.301 21.3514 182.921 20.6616 182.921 18.4139ZM188.618 21.1957V20.528H188.796C189.486 20.528 189.887 20.1942 189.887 19.4821V13.785C189.887 13.1842 189.731 12.9171 189.152 12.9171C189.019 12.9171 188.774 12.9616 188.529 13.0506V12.3385C189.085 12.2495 191.244 11.6264 192.424 11.0255V19.4821C192.424 20.1942 192.824 20.528 193.514 20.528H193.692V21.1957C192.98 21.1734 191.845 21.1289 191.155 21.1289C190.465 21.1289 189.33 21.1734 188.618 21.1957ZM189.508 7.55384C189.508 6.68592 190.198 5.99604 191.066 5.99604C191.934 5.99604 192.624 6.68592 192.624 7.55384C192.624 8.42175 191.934 9.11163 191.066 9.11163C190.198 9.11163 189.508 8.42175 189.508 7.55384ZM193.677 11.8489V11.1813C194.589 11.2035 195.858 11.248 196.303 11.248C196.748 11.248 198.017 11.2035 198.929 11.1813V11.8489H198.595C198.083 11.8489 197.861 12.0714 197.861 12.4498C197.861 12.6501 197.861 12.7391 198.172 13.4735L200.042 17.9466L201.488 13.7405C201.688 13.1619 201.778 12.8058 201.778 12.5388C201.778 11.9379 201.533 11.8489 200.442 11.8489V11.1813C200.999 11.2035 201.8 11.248 202.445 11.248C203.024 11.248 203.691 11.2035 204.248 11.1813V11.8489C203.402 11.8712 203.068 12.4053 202.645 13.4067L199.33 21.3514H198.929L195.235 13.0506C194.767 12.0047 194.567 11.9379 193.677 11.8489ZM213.459 18.5919L213.592 20.3278C212.457 21.0844 211.189 21.3514 209.653 21.3514C206.026 21.3514 204.379 18.9925 204.379 16.411C204.379 12.6501 207.027 11.0255 209.653 11.0255C211.367 11.0255 213.659 12.1159 213.659 15.8547H207.094C207.116 19.126 209.119 20.5058 210.565 20.5058C211.567 20.5058 212.546 20.0384 213.459 18.5919ZM207.094 15.187H210.944C210.944 13.0729 210.699 11.6931 209.119 11.6931C207.383 11.6931 207.116 13.3844 207.094 15.187Z" fill="currentColor" transform="translate(-51 0)"/>
+  </symbol>
+</svg>
+<div class="wrap">
+  <div class="top"><a class="brand" href="../app/" aria-label="PadelCollective home"><svg><use href="#dpc-logo"/></svg></a><a class="back" href="../app/">Dashboard →</a></div>
+  <script>if (APP) { const b = document.querySelector(".back"); b.href = "../app/"; b.textContent = "Close"; document.querySelector(".brand").href = "../app/"; }</script>
+  <div id="app"><div class="sk" style="height:32px;width:200px;margin-bottom:18px"></div><div class="card sk" style="height:300px"></div></div>
+</div>
+<script>
+const SB = { url: "https://zruqzybdpniofxbcwuat.supabase.co", key: "sb_publishable_O5kl7By_s23gMXNULck-yw_cksU-9Oy" };
+const RATINGS_API = "https://script.google.com/macros/s/AKfycbxxg8sKLWTWvnLcHuBONDC1Q5M8nksdrM6xC2dFBDVfNEi7kJmIstK1wnh_xvF5MqXYvA/exec";
+const SITE = "https://www.padelcollectiveindia.com";
+const KEY = localStorage.getItem("dpcDashKey") || null;
+const $ = id => document.getElementById(id), app = $("app");
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const msg = (el, ok, t) => $(el).innerHTML = `<div class="msg ${ok ? "ok" : "err"}">${esc(t)}</div>`;
+const fmtDate = d => new Date(d + "T00:00").toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
+// Levels by rating (DPC's own bands).
+const LEVELS = [["Beginner", null, 2.2], ["Lower intermediate", 2.3, 2.9], ["Intermediate", 3.0, 3.5], ["Intermediate+", 3.5, null]];
+const lvlOf = r => r < 2.3 ? "Beginner" : r < 3 ? "Lower intermediate" : r <= 3.5 ? "Intermediate" : "Intermediate+";
+const num = v => v === "" || v == null ? null : +v;
+function levelText(lo, hi){   // → ["Intermediate", "rating 3.0–3.5"] or null
+  lo = num(lo); hi = num(hi); if (lo == null && hi == null) return null;
+  const band = LEVELS.find(([, a, b]) => a === lo && b === hi);
+  const a = lo != null ? lvlOf(lo) : lvlOf(hi), b = hi != null ? lvlOf(hi) : lvlOf(lo);
+  const name = band ? band[0] : a === b ? a : `${a} to ${b}`;
+  const f = x => x.toFixed(1);
+  return [name, "rating " + (lo != null && hi != null ? `${f(lo)}–${f(hi)}` : lo != null ? `${f(lo)}+` : `up to ${f(hi)}`)];
+}
+const today = () => new Date(Date.now() + 5.5 * 36e5).toISOString().slice(0, 10);
+const first = n => String(n || "").trim().split(/\s+/)[0];
+// Typed phone for people who aren't logged in; remembered for this tab only.
+let PHONE = sessionStorage.getItem("dpcPlayPhone") || null;
+
+async function rpc(fn, args){
+  const res = await fetch(`${SB.url}/rest/v1/rpc/${fn}`, { method: "POST",
+    headers: { apikey: SB.key, Authorization: `Bearer ${SB.key}`, "Content-Type": "application/json" }, body: JSON.stringify(args) });
+  const j = await res.json().catch(() => null);
+  if (!res.ok) throw new Error(/function|relation|column/.test(j?.message || "") ? "This isn't switched on yet. Please try again later." : (j?.message || "Something went wrong."));
+  return j;
+}
+const sync = () => fetch(`${RATINGS_API}?action=sync`).catch(() => {});
+
+// ── scores: same partners (one match, up to 3 sets) or rotating partners (one score per game) ──
+const PAIRS = [[[1,2],[3,4]], [[1,3],[2,4]], [[1,4],[2,3]]];
+let RR;
+const newRR = () => ({ mode: "same", pair: 0, sets: [["",""],["",""],["",""]], games: PAIRS.map((_, i) => ({ p: i, x: "", y: "" })) });
+const team = (names, t) => t.map(s => names[s]).join(" + ");
+function renderRounds(el, names){
+  // Teams come from one choice: who seat 1 partnered (PAIRS[i] puts seat i+2 with seat 1).
+  const me = names[1] === "You" ? "your" : esc(names[1]) + "’s";
+  const chips = (sel, attr) => `<div class="chips">${PAIRS.map((p, i) => `<button type="button" class="pchip${i === sel ? " on" : ""}" ${attr}="${i}">${esc(names[p[0][1]])}</button>`).join("")}</div>`;
+  const nm = t => `<span>${t.map(x => esc(names[x])).join("<br>")}</span>`;
+  const num = (v, attr) => `<input class="inp box" inputmode="numeric" maxlength="2" value="${esc(v)}" ${attr}/>`;
+  const row = (k, t, cells) => `<div class="sbr"><span class="tn"><i class="dot d${k}"></i>${nm(t)}</span>${cells}</div>`;
+  const P = PAIRS[RR.pair];
+  el.innerHTML = `<span class="lbl">Same partners every game?</span>
+    <div class="seg"><button type="button" data-mode="same">Yes</button><button type="button" data-mode="rotate">No, we rotated</button></div>
+    ${RR.mode === "same" ? `
+      <span class="lbl">Who was ${me} partner?</span>${chips(RR.pair, "data-pair")}
+      <div class="teams"><div class="tile ta"><small>Team A</small>${P[0].map(x => esc(names[x])).join("<br>")}</div><span class="vs">vs</span><div class="tile tb"><small>Team B</small>${P[1].map(x => esc(names[x])).join("<br>")}</div></div>
+      <span class="lbl">Score</span>
+      <div class="sb"><div class="sbr sbh"><span></span><span>Set 1</span><span>Set 2</span><span>Set 3</span></div>
+        ${[0, 1].map(k => row(k, P[k], RR.sets.map((s, i) => num(s[k], `data-set="${i}" data-k="${k}" aria-label="Set ${i + 1}, team ${k ? "B" : "A"}"`)).join(""))).join("")}
+      </div><div class="hint">Leave Set 3 empty if you didn't play it.</div>`
+    : `<div class="hint">One card per game: pick ${me} partner, then the games each team won.</div>
+      ${RR.games.map((g, i) => `<div class="gcard"><div class="gh"><b>Game ${i + 1}</b><span>${me} partner</span></div>${chips(g.p, `data-gp="${i}" data-v`)}
+        <div class="sb">${[0, 1].map(k => row(k, PAIRS[g.p][k], num(k ? g.y : g.x, `data-g="${i}" data-k="${k ? "y" : "x"}" aria-label="Game ${i + 1}, team ${k ? "B" : "A"}"`))).join("")}</div></div>`).join("")}
+      ${RR.games.length < 12 ? `<button type="button" class="link" data-add>+ Add game</button>` : ""}`}`;
+  el.querySelectorAll("[data-mode]").forEach(b => { b.classList.toggle("on", b.dataset.mode === RR.mode); b.onclick = () => { RR.mode = b.dataset.mode; renderRounds(el, names); }; });
+  el.querySelectorAll("[data-pair]").forEach(b => b.onclick = () => { RR.pair = +b.dataset.pair; renderRounds(el, names); });
+  el.querySelectorAll("[data-gp]").forEach(b => b.onclick = () => { RR.games[+b.dataset.gp].p = +b.dataset.v; renderRounds(el, names); });
+  Motion.glide(el.querySelector(".seg"), "on", "partners", "8px");
+  // Sets 1 and 2 are one digit, so typing it moves on. Set 3 can be a tie-break to 10, so it waits for two.
+  el.querySelectorAll("[data-set]").forEach(i => i.oninput = () => { const s = +i.dataset.set, k = +i.dataset.k; RR.sets[s][k] = i.value.trim();
+    const next = el.querySelector(k ? `[data-set="${s + 1}"][data-k="0"]` : `[data-set="${s}"][data-k="1"]`);
+    if (next && !next.value && (s < 2 ? /^\d$/ : /^\d\d$/).test(i.value)) next.focus(); });
+  el.querySelectorAll("input[data-g]").forEach(i => i.oninput = () => RR.games[+i.dataset.g][i.dataset.k] = i.value.trim());
+  const add = el.querySelector("[data-add]"); if (add) add.onclick = () => { RR.games.push({ p: RR.games.length % 3, x: "", y: "" }); renderRounds(el, names); };
+}
+function readRounds(){
+  const ok = (a, b, what) => { if (!/^\d+$/.test(a) || !/^\d+$/.test(b)) throw new Error(`${what}: enter both numbers.`); return [+a, +b]; };
+  if (RR.mode === "same") {
+    const sets = RR.sets.map((s, i) => s[0] === "" && s[1] === "" ? null : ok(s[0], s[1], `Set ${i + 1}`)).filter(Boolean);
+    if (!sets.length) throw new Error("Add the score.");
+    return [{ a: PAIRS[RR.pair][0], b: PAIRS[RR.pair][1], sets }];
+  }
+  const r = RR.games.map((g, i) => g.x === "" && g.y === "" ? null : { a: PAIRS[g.p][0], b: PAIRS[g.p][1], sets: [ok(g.x, g.y, `Game ${i + 1}`)] }).filter(Boolean);
+  if (!r.length) throw new Error("Add at least one game's score.");
+  return r;
+}
+
+// ── home: add a game + your games ──
+let MODE = new URLSearchParams(location.search).has("plan") ? "plan" : "played", PICK = {}, LVL = false;
+const homeNames = () => ({ 1: "You", 2: first(PICK[2]?.name) || "Player 2", 3: first(PICK[3]?.name) || "Player 3", 4: first(PICK[4]?.name) || "Player 4" });
+function home(){
+  if (!KEY) { app.innerHTML = `<h1>Add your game</h1><div class="sub">Log in to add a game you played or plan one with friends.</div><div class="card" style="max-width:520px"><a class="cta" style="margin-top:0" href="../app/#login">Log in</a></div>`; return; }
+  PICK = {}; RR = newRR();
+  app.innerHTML = `
+    <h1 style="margin-bottom:18px">Add your game</h1>
+    <div class="cols">
+      <div class="card">
+        <div class="seg" id="modeSeg"><button data-m="played">Played already</button><button data-m="plan">Plan a game</button></div>
+        <label>Date</label><input class="inp" type="date" id="fDate" value="${today()}"/>
+        <div class="two planOnly"><div><label>Time</label><input class="inp" id="fTime" placeholder="7 PM"/><div id="eTime"></div></div>
+          <div><label>Where</label><input class="inp" id="fPlace" placeholder="Court / club"/><div id="ePlace"></div></div></div>
+        <div class="planOnly"><label>Level</label>
+          <div class="lvls" id="fLvl">${LEVELS.map(([n], i) => `<button type="button" class="pchip" data-l="${i}">${n}</button>`).join("")}<button type="button" class="pchip" data-l="">Any level</button></div>
+          <div class="two" style="grid-template-columns:1fr 1fr"><div><label>Rating from</label><input class="inp" id="fMin" inputmode="decimal" placeholder="2.5"/></div>
+            <div><label>to</label><input class="inp" id="fMax" inputmode="decimal" placeholder="3.5"/></div></div>
+          <div class="hint" id="fLvlSaid">Pick a level, or Any level.</div></div>
+        <label>Players</label>
+        <div class="picked me"><span>You</span></div>
+        ${[2,3,4].map(s => `<div id="seat${s}" style="margin-top:8px"></div>`).join("")}
+        <div class="hint planOnly">Leave spots empty and friends can join from the link.</div>
+        <label class="planOnly" style="cursor:pointer"><input type="checkbox" id="fAll" style="width:20px;height:20px;vertical-align:-5px;margin-right:8px;accent-color:var(--accent)">Show to all DPC players</label>
+        <div class="playedOnly" id="fRounds"></div>
+        <div id="fMsg"></div>
+        <button class="cta" id="fGo"></button>
+      </div>
+      <div class="card"><span class="lbl">Your games</span><div id="mine" class="glist"><div class="sk" style="height:38px;margin:8px 0"></div><div class="sk" style="height:38px"></div></div></div>
+    </div>`;
+  [2,3,4].forEach(seatField);
+  LVL = false; // a level must be picked (Any level counts)
+  const lvlSaid = () => { const t = levelText($("fMin").value, $("fMax").value), lo = num($("fMin").value), hi = num($("fMax").value);
+    if (t) LVL = true;
+    document.querySelectorAll("#fLvl button").forEach(b => b.classList.toggle("on", b.dataset.l === "" ? LVL && !t : !!t && LEVELS[b.dataset.l][1] === lo && LEVELS[b.dataset.l][2] === hi));
+    $("fLvlSaid").textContent = t ? `${t[0]} · ${t[1]}` : LVL ? "Open to every level." : "Pick a level, or Any level.";
+    $("fLvlSaid").classList.toggle("er", !LVL && $("fLvlSaid").classList.contains("er")); };
+  document.querySelectorAll("#fLvl button").forEach(b => b.onclick = () => { const L = LEVELS[b.dataset.l] || [, null, null]; LVL = true;
+    $("fMin").value = L[1] != null ? L[1].toFixed(1) : ""; $("fMax").value = L[2] != null ? L[2].toFixed(1) : ""; lvlSaid(); });
+  $("fMin").oninput = $("fMax").oninput = lvlSaid;
+  ["fTime", "fPlace"].forEach(id => $(id).addEventListener("input", () => { $(id).classList.remove("bad"); $("e" + id.slice(1)).innerHTML = ""; }));
+  const setMode = m => { MODE = m;
+    document.querySelectorAll("#modeSeg button").forEach(b => b.classList.toggle("on", b.dataset.m === m));
+    document.querySelectorAll(".planOnly").forEach(e => e.style.display = m === "plan" ? "" : "none");
+    document.querySelectorAll(".playedOnly").forEach(e => e.style.display = m === "played" ? "" : "none");
+    $("fGo").textContent = m === "plan" ? "Create game and invite" : "Save and send to confirm";
+    Motion.glide($("modeSeg"), "on", "mode", "8px"); Motion.glide($("fRounds").querySelector(".seg"), "on", "partners", "8px", true); };
+  document.querySelectorAll("#modeSeg button").forEach(b => b.onclick = () => setMode(b.dataset.m));
+  setMode(MODE);
+  renderRounds($("fRounds"), homeNames());
+  $("fGo").onclick = create;
+  rpc("pg_mine", { k: KEY }).then(renderMine).catch(e => $("mine").innerHTML = `<div class="empty">${esc(e.message)}</div>`);
+}
+// A player: search DPC players by name; anyone else is new → name, phone optional.
+function seatField(s){
+  const box = $("seat" + s), p = PICK[s], names = () => renderRounds($("fRounds"), homeNames());
+  if (p && p.member) {
+    box.innerHTML = `<div class="picked"><span>${esc(p.name)}${p.rating ? ` <span class="hint">· ${(+p.rating).toFixed(2)}</span>` : ""}</span><button type="button">Change</button></div>`;
+    box.querySelector("button").onclick = () => { delete PICK[s]; seatField(s); names(); box.querySelector("input").focus(); };
+    return;
+  }
+  box.innerHTML = `<input class="inp" placeholder="Player ${s} — search name" autocomplete="off" value="${esc(p?.name || "")}"/><div class="sugg"></div>
+    <div class="newp" style="display:${p?.name ? "" : "none"}"><input class="inp" style="margin-top:6px" inputmode="numeric" placeholder="Phone (optional — lets them confirm)" value="${esc(p?.phone || "")}"/>
+    <div class="hint">Not in the list? They're added as a new player.</div></div>`;
+  const [name, phone] = box.querySelectorAll("input"), sugg = box.querySelector(".sugg"), newp = box.querySelector(".newp");
+  let t;
+  name.oninput = () => { PICK[s] = { name: name.value.trim(), phone: phone.value }; newp.style.display = name.value.trim() ? "" : "none"; names();
+    clearTimeout(t); t = setTimeout(async () => {
+      const q = name.value.trim(); if (q.length < 2) return sugg.innerHTML = "";
+      sugg.innerHTML = `<span class="hint">Searching…</span>`;
+      let r; try { r = await rpc("pg_search", { k: KEY, q }); }
+      catch (e) { if (name.value.trim() === q) sugg.innerHTML = /log in/i.test(e.message) ? `<span class="hint er">Your login has expired. <a href="../app/#login">Log in again</a> to search players.</span>` : `<span class="hint er">Couldn't search. Check your connection and type again.</span>`; return; }
+      if (name.value.trim() !== q) return;
+      if (!r.length) return sugg.innerHTML = `<span class="hint">No DPC player found with that name.</span>`;
+      sugg.innerHTML = r.map((x, i) => `<button type="button" data-i="${i}">${esc(x.name)}${x.rating ? ` · ${(+x.rating).toFixed(2)}` : ""}</button>`).join("");
+      sugg.querySelectorAll("button").forEach(b => b.onclick = () => { const x = r[b.dataset.i]; PICK[s] = { name: x.name, rating: x.rating, member: true }; seatField(s); names(); });
+    }, 250); };
+  phone.oninput = () => { if (PICK[s]) PICK[s].phone = phone.value; };
+}
+// "Are you sure?" with a summary, before anything goes live. Resolves true on the main button.
+function confirmBox(title, rows, ok, note){
+  return new Promise(done => {
+    const d = document.createElement("dialog"); d.className = "cf";
+    d.innerHTML = `<h2>${esc(title)}</h2>${rows.map(([k, v]) => `<div class="r"><span>${esc(k)}</span><span>${v}</span></div>`).join("")}
+      ${note ? `<div class="hint">${esc(note)}</div>` : ""}<button class="cta" data-ok>${esc(ok)}</button><button class="cta ghost" style="margin-top:8px" data-no>Go back and edit</button>`;
+    document.body.appendChild(d); d.showModal();
+    const end = v => { d.close(); d.remove(); done(v); };
+    d.querySelector("[data-ok]").onclick = () => end(true); d.querySelector("[data-no]").onclick = () => end(false);
+    d.oncancel = e => { e.preventDefault(); end(false); }; d.onclick = e => { if (e.target === d) end(false); };
+  });
+}
+async function create(){
+  const btn = $("fGo"), label = btn.textContent;
+  try {
+    $("fMsg").innerHTML = "";
+    const seats = [2,3,4].filter(s => PICK[s]?.name).map(s => ({ seat: s, name: PICK[s].name, member: !!PICK[s].member, phone: PICK[s].member ? null : (PICK[s].phone || "").replace(/\D/g, "") || null }));
+    seats.forEach(x => { if (x.phone && x.phone.length < 10) throw new Error(`Check ${x.name}'s phone number, or leave it empty.`); });
+    const g = { date: $("fDate").value, seats };
+    if (!g.date) throw new Error("Pick a date.");
+    const full = n => n === 1 ? "You" : PICK[n]?.name || "Open spot";
+    let ok;
+    if (MODE === "played") { if (seats.length < 3) throw new Error("Add all 4 players."); g.rounds = readRounds();
+      const nm = { 1: "You", 2: PICK[2].name, 3: PICK[3].name, 4: PICK[4].name };
+      ok = await confirmBox("Save this score?", [["Date", esc(fmtDate(g.date))],
+        ...(g.rounds.length === 1 ? [["Team A", esc(team(nm, g.rounds[0].a))], ["Team B", esc(team(nm, g.rounds[0].b))], ["Score", `<b>${g.rounds[0].sets.map(x => x.join("–")).join(", ")}</b>`]]
+          : g.rounds.map((r, i) => [`Game ${i + 1}`, `${esc(team(nm, r.a))} <b>${r.sets.map(x => x.join("–")).join(" ")}</b> ${esc(team(nm, r.b))}`]))],
+        "Save and send to confirm", "The others get a link to confirm it.");
+    } else {
+      g.time = $("fTime").value.trim(); g.place = $("fPlace").value.trim();
+      const bad = [];
+      if (!g.time) { $("fTime").classList.add("bad"); $("eTime").innerHTML = `<div class="er">Add a time</div>`; bad.push("fTime"); }
+      if (!g.place) { $("fPlace").classList.add("bad"); $("ePlace").innerHTML = `<div class="er">Add where you're playing</div>`; bad.push("fPlace"); }
+      if (!LVL) { $("fLvlSaid").classList.add("er"); bad.push("fLvl"); }
+      if (bad.length) { $(bad[0]).scrollIntoView({ block: "center", behavior: "smooth" }); throw new Error("Fill in the missing details."); }
+      const lo = num($("fMin").value.trim()), hi = num($("fMax").value.trim());
+      if ([lo, hi].some(x => x != null && !(x >= 1 && x <= 7))) throw new Error("Ratings go from 1 to 7.");
+      if (lo != null && hi != null && lo > hi) throw new Error("The rating range is the wrong way round.");
+      g.rmin = lo; g.rmax = hi;
+      const lv = levelText(lo, hi), open = 3 - seats.length;
+      ok = await confirmBox("Create this game?", [["When", esc(`${fmtDate(g.date)} · ${g.time}`)], ["Where", esc(g.place)],
+        ["Level", esc(lv ? `${lv[0]} · ${lv[1]}` : "Any level")],
+        ["Players", esc([1, 2, 3, 4].map(full).filter(x => x !== "Open spot").join(", ") + (open ? ` + ${open} open spot${open > 1 ? "s" : ""}` : ""))]],
+        "Create game", $("fAll").checked ? "All logged-in DPC players will see it and can join." : "Anyone with the link can join.");
+    }
+    if (!ok) return;
+    Motion.busy(btn, "Saving…");
+    const code = await rpc("pg_create", { k: KEY, g });
+    if (MODE === "plan" && $("fAll").checked) await rpc("pg_list", { c: code, show: true, k: KEY }).catch(() => alert("Your game is made, but we couldn't show it to everyone. Share the link with friends instead."));
+    await Motion.done(btn, "Saved");
+    location.href = `?g=${code}&new=1`;
+  } catch (e) { msg("fMsg", false, e.message); Motion.reset(btn, label); }
+}
+// who still has to answer, and how many confirmed
+const waitingOnYou = g => !!g.you && g.you !== g.scored_by_seat && ["pending","confirmed","disputed"].includes(g.status) && !g.seats.find(s => s.seat === g.you)?.answer;
+const yesCount = g => { const others = g.seats.filter(s => s.seat !== g.scored_by_seat && s.has_phone); return `${others.filter(s => s.answer === "yes").length} of ${others.length} confirmed`; };
+const STATUS = { open: "Planned", pending: "Waiting", confirmed: "Counted", disputed: "Disputed" };
+// Who can do what: the player who made it deletes it until it counts; a player who joined leaves while it's planned.
+const canDelete = g => g.you === 1 && g.status !== "confirmed";
+const canLeave = g => !!g.you && g.you !== 1 && g.status === "open";
+async function dropGame(g, btn, after){
+  const del = canDelete(g);
+  if (!confirm(del ? "Delete this game? It's removed for everyone in it." : "Leave this game? Your spot opens up for someone else.")) return;
+  const label = btn.textContent; btn.disabled = true; btn.textContent = "…";
+  try { await rpc(del ? "pg_delete" : "pg_leave", { c: g.code, k: KEY, ph: PHONE }); after(); }
+  catch (e) { alert(e.message); btn.disabled = false; btn.textContent = label; }
+}
+function renderMine(list){
+  $("mine").innerHTML = list.length ? list.map((g, i) => `<a href="?g=${g.code}"><span>${esc(g.seats.map(s => first(s.name)).join(", "))}<small>${fmtDate(g.date)}${g.rounds ? ` · ${g.rounds.length} game${g.rounds.length > 1 ? "s" : ""} · ${yesCount(g)}` : g.you === 1 ? " · you made it" : " · joined"}</small></span>
+      <span class="acts"><span class="chip ${waitingOnYou(g) ? "you" : g.status}">${waitingOnYou(g) ? "Confirm" : g.status === "open" && g.seats.length === 4 ? "Full" : STATUS[g.status]}</span>
+      ${canDelete(g) ? `<button type="button" class="drop" data-i="${i}">Delete</button>` : canLeave(g) ? `<button type="button" class="drop" data-i="${i}">Leave</button>` : ""}</span></a>`).join("")
+    : `<div class="empty">No games yet. Games you're added to show here too.</div>`;
+  $("mine").querySelectorAll(".drop").forEach(b => b.onclick = e => { e.preventDefault(); e.stopPropagation();
+    dropGame(list[+b.dataset.i], b, () => rpc("pg_mine", { k: KEY }).then(renderMine).catch(() => {})); });
+}
+
+// ── one game, from a link ──
+async function game(code){
+  let g;
+  try { g = await rpc("pg_view", { c: code, k: KEY, ph: PHONE }); }
+  catch (e) { app.innerHTML = `<h1>Game</h1><div class="sub">${esc(e.message)}</div>`; return; }
+  const fresh = new URLSearchParams(location.search).has("new");
+  const seat = n => g.seats.find(s => s.seat === n), full = g.seats.length === 4, empty = [2,3,4].filter(n => !seat(n));
+  const names = { 1: first(seat(1)?.name), 2: first(seat(2)?.name) || "Open", 3: first(seat(3)?.name) || "Open", 4: first(seat(4)?.name) || "Open" };
+  const lv = levelText(g.rmin, g.rmax);
+  const outside = lv && g.my_rating != null && ((g.rmin != null && g.my_rating < g.rmin) || (g.rmax != null && g.my_rating > g.rmax));
+  const deadline = g.scored_at ? new Date(new Date(g.scored_at).getTime() + 864e5).toLocaleString("en-IN", { weekday: "short", hour: "numeric", minute: "2-digit" }) : "";
+
+  const rounds = (g.rounds || []).map(r => { const t = r.sets.reduce((a, [x, y]) => [a[0] + (x > y), a[1] + (y > x), a[2] + x, a[3] + y], [0,0,0,0]);
+    const aWon = t[0] > t[1] || (t[0] === t[1] && t[2] > t[3]);
+    return `<div class="rnd"><span class="tm ${aWon ? "won" : ""}">${esc(team(names, r.a))}</span><span class="s">${r.sets.map(x => x.join("-")).join("  ")}</span><span class="tm ${aWon ? "" : "won"}">${esc(team(names, r.b))}</span></div>`; }).join("");
+
+  const said = s => s.seat === g.scored_by_seat ? `<span class="st">${g.was ? "corrected the score" : "added the score"}</span>`
+    : s.answer === "yes" ? `<span class="st yes">✓ confirmed</span>` : s.answer === "no" ? `<span class="st no">✗ says it's wrong</span>`
+    : g.status === "open" ? `<span class="st">${s.seat === 1 ? "made the game" : "joined"}</span>`
+    : !s.has_phone ? `<span class="st">no number — can't confirm</span>` : `<span class="st">not yet</span>`;
+  const people = `<div class="ppl">${[1,2,3,4].map(n => seat(n) ? `<div><span>${esc(seat(n).name)}${seat(n).rating ? ` <span class="r">${(+seat(n).rating).toFixed(2)}</span>` : ""}${g.you === n ? ` <span class="r">(you)</span>` : ""}</span>${said(seat(n))}</div>`
+    : `<div><span class="r">Open spot</span><span></span></div>`).join("")}</div>`;
+  const status = { open: full ? (g.you === 1 ? "Full · add the score after you play." : `Full · ${esc(names[1] || "the player who made it")} adds the score after you play.`) : `Planned · ${empty.length} open spot${empty.length > 1 ? "s" : ""}.`,
+    pending: `Counts as soon as one player confirms, or by ${deadline} if nobody answers.`,
+    confirmed: g.auto ? "Counted after 24 hours — nobody answered." : `Counted · confirmed by ${esc(g.confirmed_by || "DPC")}.`,
+    disputed: `Someone says it's wrong${g.note ? `: “${esc(g.note)}”` : ""}. DPC will check it.` }[g.status];
+
+  // what you can do here
+  const phoneField = !KEY && !g.you ? `<label>Your phone number</label><input class="inp" id="gPhone" inputmode="numeric" placeholder="10 digits — to check you played"/>` : "";
+  const canAnswer = g.status !== "open" && (g.you ? waitingOnYou(g) : !KEY);
+  const canFix = g.status === "pending" && !g.was; // one correction per game, then DPC decides
+  let act = "";
+  if (g.status === "open" && empty.length && !g.you) act = `<div class="card"><span class="lbl">Join this game</span>
+      ${KEY ? "" : `<input class="inp" id="jName" placeholder="Your name"/><input class="inp" style="margin-top:8px" id="jPhone" inputmode="numeric" placeholder="Your phone"/>`}
+      ${outside ? `<div class="hint" style="color:#c4622d">This game is for ${esc(lv[1])}. You're ${(+g.my_rating).toFixed(2)}. You can still join.</div>` : lv && g.my_rating != null ? `<div class="hint">Your rating ${(+g.my_rating).toFixed(2)} fits this game.</div>` : ""}
+      <button class="cta" id="gJoin">${outside ? "Join anyway" : "Join"}</button><div id="gMsg"></div></div>`;
+  else if (g.status === "open" && full && g.you === 1) act = `<div class="card"><span class="lbl">Played? Add the score</span>${phoneField}<div id="gRounds"></div>
+      <div id="gMsg"></div><button class="cta" id="gScore">Save and send to confirm</button></div>`;
+  else if (canAnswer) act = `<div class="card"><span class="lbl">Is this score right?</span>${phoneField}
+      <div class="row"><button class="cta" id="gYes">Confirm</button><button class="cta ghost" id="gNo">That's wrong</button></div>
+      <div id="noBox" style="display:none">${canFix ? `<span class="lbl">Fix the score</span><div id="fixBox"></div><div class="hint" id="fixSaid"></div>
+        <label>Anything else? (optional)</label><input class="inp" id="gNote" placeholder="e.g. we played a super tie-break"/>
+        <button class="cta" id="gFix">Send correction</button><div class="hint">It becomes the score, and the others confirm it.</div>`
+      : `<label>What's wrong?</label><input class="inp" id="gNote" placeholder="e.g. game 2 was 6-3 to us"/><button class="cta ghost" id="gNoSend">Send</button><div class="hint">DPC will check it.</div>`}</div>
+      <div id="gMsg"></div></div>`;
+
+  const link = `${SITE}/play/?g=${g.code}`;
+  const share = ((g.status === "open" && !full) || (g.status === "pending" && g.you)) ? `<div class="card">
+      <span class="lbl">${g.status === "open" ? "Invite friends" : "Ask the others to confirm"}</span>
+      <label class="check" style="text-transform:none;letter-spacing:0;font-weight:500;font-size:.85rem"><input type="checkbox" id="gInv" checked/> Add a DPC invite for friends not on DPC yet</label>
+      <button class="cta wa" id="gWa">Send on WhatsApp</button><button class="cta" style="margin-top:10px" id="gQr">Show QR code</button><button class="cta ghost" style="margin-top:10px" id="gCopy">Copy link</button><div class="hint" style="margin-top:8px">Playing together? Let them scan your phone.</div></div>` : "";
+
+  app.innerHTML = `
+    ${fresh ? `<div class="msg ok" style="margin:0 0 14px">${g.status === "open" ? "Game created. Send the link so friends can join." : "Saved. Send it to the others to confirm."}</div>` : ""}
+    <h1>${g.place ? esc(g.place) : "Padel game"}</h1>
+    <div class="sub">${fmtDate(g.date)}${g.time ? " · " + esc(g.time) : ""} · added by ${esc(g.added_by || "a player")}</div>
+    ${lv || (g.status === "open" && empty.length) ? `<div class="tags">${lv ? `<span class="tag">${esc(lv[0])}</span><span class="tag">${esc(lv[1][0].toUpperCase() + lv[1].slice(1))}</span>` : ""}${g.status === "open" && empty.length ? `<span class="tag">${empty.length} spot${empty.length > 1 ? "s" : ""} open</span>` : ""}</div>` : ""}
+    <div class="cols">
+      <div>
+        <div class="card"><span class="chip ${g.status}">${g.status === "open" && full ? "Full" : STATUS[g.status]}</span>
+          ${rounds ? `<div style="margin-top:8px">${rounds}</div>` : ""}
+          ${g.was ? `<div class="hint" style="margin-top:6px">Corrected by ${esc(names[g.scored_by_seat] || "a player")} · was ${esc(g.was.map(r => r.sets.map(x => x.join("-")).join(" ")).join(" · "))}${g.note ? ` · “${esc(g.note)}”` : ""}</div>` : ""}
+          <div class="hint" style="margin-top:10px">${status}</div></div>
+        <div class="card"><span class="lbl">Players${g.rounds ? ` · ${yesCount(g)}` : ""}</span>${people}</div>
+      </div>
+      <div>
+        ${act}${share}
+        ${g.seats.some(s => !s.member) ? `<div class="card" style="background:var(--accent-light);border-color:transparent"><b>Not on DPC yet?</b><div class="hint">Join to track your rating and games. Optional — the game counts either way.</div><a class="cta ghost" href="../app/#login">Join DPC</a></div>` : ""}
+        ${canDelete(g) ? `<button class="cta danger" id="gDrop" style="margin:0 0 14px">Delete game</button>` : canLeave(g) ? `<button class="cta danger" id="gDrop" style="margin:0 0 14px">Leave this game</button>` : ""}
+        ${KEY ? `<a class="back" href="./">← Your games</a>` : ""}
+      </div>
+    </div>`;
+
+  if ($("gRounds")) { RR = newRR(); renderRounds($("gRounds"), names); }
+  if ($("gDrop")) $("gDrop").onclick = () => dropGame(g, $("gDrop"), () => KEY ? location.href = "./" : game(code));
+  const typed = () => { if (!$("gPhone")) return null; const p = $("gPhone").value.replace(/\D/g, ""); if (p.length < 10) throw new Error("Enter your 10-digit number."); return p; };
+  const remember = p => { if (p) { PHONE = p; sessionStorage.setItem("dpcPlayPhone", p); } };
+  const run = async (btn, fn, said = "Saved") => { const label = btn.textContent; Motion.busy(btn, "Saving…");
+    try { const ph = typed(); remember(ph); await fn(ph || PHONE); await Motion.done(btn, said); game(code); }
+    catch (e) { msg("gMsg", false, e.message); Motion.reset(btn, label); } };
+  if ($("gJoin")) $("gJoin").onclick = () => run($("gJoin"), async () => {
+    const ph = KEY ? null : $("jPhone").value.replace(/\D/g, "");
+    if (!KEY && ph.length < 10) throw new Error("Enter your 10-digit number.");
+    await rpc("pg_join", { c: code, seat_no: empty[0], nm: KEY ? null : $("jName").value, ph, k: KEY }); remember(ph);
+  }, "You're in");
+  if ($("gScore")) $("gScore").onclick = async () => {
+    let rounds; try { rounds = readRounds(); } catch (e) { msg("gMsg", false, e.message); return; }
+    const nm = { 1: seat(1).name, 2: seat(2).name, 3: seat(3).name, 4: seat(4).name };
+    const ok = await confirmBox("Save this score?", [["Date", esc(fmtDate(g.date))],
+      ...(rounds.length === 1 ? [["Team A", esc(team(nm, rounds[0].a))], ["Team B", esc(team(nm, rounds[0].b))], ["Score", `<b>${rounds[0].sets.map(x => x.join("–")).join(", ")}</b>`]]
+        : rounds.map((r, i) => [`Game ${i + 1}`, `${esc(team(nm, r.a))} <b>${r.sets.map(x => x.join("–")).join(" ")}</b> ${esc(team(nm, r.b))}`]))],
+      "Save and send to confirm", "The others get a link to confirm it.");
+    if (ok) run($("gScore"), async ph => { await rpc("pg_score", { c: code, rounds, k: KEY, ph }); });
+  };
+  if ($("gYes")) $("gYes").onclick = () => run($("gYes"), async ph => { await rpc("pg_answer", { c: code, ok: true, k: KEY, ph }); sync(); }, "Confirmed");
+  if ($("gNo")) $("gNo").onclick = () => { $("noBox").style.display = ""; if (canFix) drawFix(); else $("gNote").focus(); };
+  // The entered score as editable scoreboards: same games and teams, only the numbers change.
+  const FIX = (g.rounds || []).map(r => { const n = g.rounds.length === 1 ? 3 : 1;
+    return Array.from({ length: n }, (_, i) => r.sets[i] ? r.sets[i].map(String) : ["", ""]); });
+  const drawFix = () => {
+    const box = $("fixBox"), cols = g.rounds.length === 1 ? 3 : 1;
+    const nm = t => `<span>${t.map(x => esc(names[x])).join("<br>")}</span>`;
+    box.innerHTML = g.rounds.map((r, gi) => `<div class="sb${cols === 1 ? " one" : ""}" style="margin-top:${gi ? 8 : 0}px">
+      ${cols === 3 ? `<div class="sbr sbh"><span></span><span>Set 1</span><span>Set 2</span><span>Set 3</span></div>` : `<div class="sbr sbh"><span style="text-align:left">Game ${gi + 1}</span><span></span></div>`}
+      ${[0, 1].map(k => `<div class="sbr"><span class="tn"><i class="dot d${k}"></i>${nm(k ? r.b : r.a)}</span>${FIX[gi].map((st, si) => {
+        const was = r.sets[si] ? String(r.sets[si][k]) : "";
+        return `<input class="inp box${st[k] !== was ? " chg" : ""}" inputmode="numeric" maxlength="2" value="${esc(st[k])}" data-fg="${gi}" data-fs="${si}" data-fk="${k}" aria-label="Game ${gi + 1}, set ${si + 1}, team ${k ? "B" : "A"}"/>`; }).join("")}</div>`).join("")}</div>`).join("");
+    box.querySelectorAll("[data-fg]").forEach(i => i.oninput = () => {
+      const gi = +i.dataset.fg, si = +i.dataset.fs, k = +i.dataset.fk, was = g.rounds[gi].sets[si] ? String(g.rounds[gi].sets[si][k]) : "";
+      FIX[gi][si][k] = i.value.trim(); i.classList.toggle("chg", FIX[gi][si][k] !== was); fixSaid(); });
+    fixSaid();
+  };
+  const fixSaid = () => { const ch = FIX.flatMap((r, gi) => r.map((st, si) => { const o = g.rounds[gi].sets[si] || ["", ""];
+      return st[0] !== String(o[0]) || st[1] !== String(o[1]) ? `${g.rounds.length > 1 ? "Game " + (gi + 1) : "Set " + (si + 1)} was ${o[0] === "" ? "not played" : o.join("–")}, now ${st[0] === "" && st[1] === "" ? "not played" : st.join("–")}` : null; })).filter(Boolean);
+    $("fixSaid").innerHTML = ch.length ? `<span style="color:#c4622d">Changed: ${esc(ch.join(" · "))}</span>` : "Change the numbers that are wrong."; };
+  if ($("gFix")) $("gFix").onclick = () => run($("gFix"), async ph => {
+    const rounds = g.rounds.map((r, gi) => ({ a: r.a, b: r.b, sets: FIX[gi].filter(st => st[0] !== "" || st[1] !== "").map((st, si) => {
+      if (!/^\d+$/.test(st[0]) || !/^\d+$/.test(st[1])) throw new Error(`${g.rounds.length > 1 ? "Game " + (gi + 1) : "Set " + (si + 1)}: enter both numbers.`);
+      return [+st[0], +st[1]]; }) }));
+    if (rounds.some(r => !r.sets.length)) throw new Error("Every game needs a score.");
+    await rpc("pg_correct", { c: code, rounds, note: $("gNote").value, k: KEY, ph });
+  });
+  if ($("gNoSend")) $("gNoSend").onclick = () => run($("gNoSend"), async ph => { await rpc("pg_answer", { c: code, ok: false, note: $("gNote").value, k: KEY, ph }); });
+  if ($("gWa")) $("gWa").onclick = () => {
+    const games = (g.rounds || []).map(r => `${team(names, r.a)} ${r.sets.map(x => x.join("-")).join(" ")} ${team(names, r.b)}`).join("\n");
+    const text = (g.status === "open"
+      ? `Padel · ${fmtDate(g.date)}${g.time ? ", " + g.time : ""}${g.place ? " at " + g.place : ""}${lv ? `\n${lv[0]} · ${lv[1]}` : ""}\n${empty.length ? `${empty.length} spot${empty.length > 1 ? "s" : ""} open — join here` : "Game link"}: ${link}`
+      : `Our padel on ${fmtDate(g.date)}:\n${games}\n\nPlease confirm the score: ${link}`)
+      + ($("gInv").checked ? `\n\nNot on DPC yet? Track your rating and games: ${SITE}/login/` : "");
+    window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
+  };
+  if ($("gQr")) $("gQr").onclick = async () => { const btn = $("gQr"); btn.disabled = true; try {
+    // qrcode-generator (MIT), loaded only when needed; the QR is drawn on this phone, nothing is sent anywhere.
+    if (!window.qrcode) await new Promise((ok, no) => { const sc = document.createElement("script");
+      sc.src = "https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"; sc.integrity = "sha384-lQXOAyZwHXE55JFyrOMB7nY2Wv+m5ZWNtJcHrd1rceRQXAYNLak8ukN5TjBTcIwz"; sc.crossOrigin = "anonymous";
+      sc.onload = ok; sc.onerror = () => no(new Error("Couldn't load the QR code. Check your connection.")); document.head.appendChild(sc); });
+    const q = qrcode(0, "M"); q.addData(link); q.make();
+    const games = (g.rounds || []).map(r => `${esc(team(names, r.a))} <b>${r.sets.map(x => x.join("–")).join(" ")}</b> ${esc(team(names, r.b))}`).join("<br>");
+    const d = document.createElement("dialog"); d.className = "qrd";
+    d.innerHTML = `<button class="qrx" type="button" aria-label="Close">×</button><h2>${g.status === "open" ? "Scan to join" : "Scan to confirm"}</h2>
+      <div class="hint">Point their phone camera here</div><div class="qrbox">${q.createSvgTag({ cellSize: 6, margin: 2, scalable: true })}</div>
+      <div class="qrs">${g.status === "open" ? esc(fmtDate(g.date)) + (lv ? `<br>${esc(lv[0])} · ${esc(lv[1])}` : "") : games}</div>
+      <div class="hint">${g.status === "open" ? "Opens this game — they tap Join" : "Opens this game — they tap Confirm"}</div>`;
+    document.body.appendChild(d); d.showModal();
+    const bye = () => { d.close(); d.remove(); };
+    d.querySelector(".qrx").onclick = bye; d.onclick = e => { if (e.target === d) bye(); }; d.oncancel = () => d.remove();
+  } catch (e) { msg("gMsg", false, e.message); } btn.disabled = false; };
+  if ($("gCopy")) $("gCopy").onclick = async () => { await navigator.clipboard.writeText(link).catch(() => {}); $("gCopy").textContent = "Link copied"; };
+}
+
+const code = new URLSearchParams(location.search).get("g");
+code ? game(code) : home();
+</script>
+</body>
+</html>

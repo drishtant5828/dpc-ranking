@@ -1,0 +1,19 @@
+/* /play/ opened from the app: same page, the app's charcoal glass look */
+:root{--font-display:system-ui,-apple-system,"SF Pro Display",Inter,Roboto,sans-serif;--font-body:var(--font-display);--accent:#2b66f6;--rim:inset 0 .75px rgba(255,255,255,.24),inset 0 0 0 .5px rgba(255,255,255,.1)}
+body{background:#0a0a0b;color:#fff;color-scheme:dark;padding-top:env(safe-area-inset-top);isolation:isolate}
+body::before{content:"";position:absolute;inset:0 0 auto;height:400px;z-index:-1;background:linear-gradient(90deg,rgba(0,0,0,.6),transparent 75%),linear-gradient(rgba(0,0,0,.35),transparent 40%),url(https://images.unsplash.com/photo-1758314810740-9c18acdc0154?auto=format&fit=crop&q=80&w=1400) 70% 100%/cover;-webkit-mask:linear-gradient(#000 35%,transparent);mask:linear-gradient(#000 35%,transparent)}
+.wrap{padding-left:12px;padding-right:12px}.top{padding:0 10px}h1{font-size:40px;font-weight:600;letter-spacing:-.035em;margin:64px 10px 18px}
+.wrap>.sub{padding:0 10px}
+.brand,.gh b,.rnd .tm.won,.glist a,.back{color:#fff}
+.sub,.hint,label,.lbl,.empty,.check,.sbh,.gh,.vs,.sc .h,.sc .t,.ppl .r,.ppl .st,.glist small,.rnd .tm,.cf .r span:first-child,.picked button,.pchip,.qrx{color:#b2b2b8}
+label,.lbl{font-size:14px;font-weight:500;letter-spacing:-.01em;text-transform:none;color:#d0d0d5}.tile small,.sc .h{text-transform:none;letter-spacing:0;font-size:13px}
+.card,.cf,.qrd{background:linear-gradient(165deg,rgba(62,62,65,.82),rgba(29,29,31,.92) 40%);-webkit-backdrop-filter:blur(28px);backdrop-filter:blur(28px);border:0;box-shadow:var(--rim),0 12px 30px rgba(0,0,0,.34);border-radius:28px;color:#fff}
+.inp,select.inp,.sb,.gcard{background-color:rgba(0,0,0,.3);border-color:rgba(255,255,255,.12);color:#fff;border-radius:18px}
+.inp::placeholder{color:#98989e}.inp:focus{border-color:#fff;box-shadow:none}
+.seg{background:rgba(255,255,255,.09);border-radius:24px;padding:4px}.seg button{min-height:42px;border-radius:20px;color:#d0d0d5}.seg button.on,.seg [class*=glide]{background:linear-gradient(160deg,#77777b,#4b4b4f);color:#fff;box-shadow:inset 0 .75px rgba(255,255,255,.42)}
+.pchip{min-height:44px}.pchip,.sugg button,.drop,.cta.ghost,.cta.danger{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.12)}.pchip.on{background:#2b66f6;border-color:#2b66f6;color:#fff}.sugg button,.cta.ghost{color:#fff;min-height:40px}.drop,.cta.danger{color:#ffb4ae}
+.picked{background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.2);border-radius:18px}.cta{background:#2b66f6;border-radius:26px;min-height:52px;font-size:15.5px;font-weight:600;box-shadow:inset 0 .75px rgba(255,255,255,.38)}.link{color:#fff}.tag{background:rgba(255,255,255,.15);color:#fff}
+.tile{border-radius:18px}.ta{background:rgba(43,102,246,.24);border-color:rgba(120,160,255,.42)}.ta small{color:#b9ccff}.tb{background:rgba(214,98,45,.2);border-color:rgba(240,150,100,.4)}.tb small{color:#f7b996}.d0{background:#6f97ff}.d1{background:#f0a06e}
+.sbr+.sbr,.rnd,.ppl div,.glist a,.cf .r{border-color:rgba(255,255,255,.11)}
+.chip{background:rgba(255,255,255,.15);color:#fff}.chip.confirmed,.msg.ok{background:rgba(74,154,88,.32);color:#b9ebc1}.chip.pending,.chip.you{background:rgba(217,145,30,.27);color:#ffd993}.chip.disputed,.msg.err,.inp.bad{background:rgba(200,70,70,.28);color:#ffc2bd}
+.ppl .yes{color:#7fdc8e}.ppl .no,.er{color:#ffb4ae}.qrbox{background:#fff;padding:12px;border-radius:14px}.hint[style]{color:#f7b996!important}
