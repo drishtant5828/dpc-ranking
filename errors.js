@@ -13,7 +13,7 @@ const DPC_ERRORS_URL = "https://script.google.com/a/macros/padelcollectiveindia.
 function dpcIgnorable(message, source) {
   const m = String(message || "").trim();
   if (!m || /^Script error\.?$/.test(m)) return true;
-  if (/ResizeObserver loop|NotAllowedError|AbortError|play\(\) request/i.test(m)) return true;
+  if (/ResizeObserver loop|NotAllowedError|AbortError|Transition was aborted|play\(\) request/i.test(m)) return true;
   if (source && /^(chrome|moz|safari|safari-web)-extension:/.test(String(source))) return true;
   return false;
 }

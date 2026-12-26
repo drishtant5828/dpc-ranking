@@ -3,7 +3,7 @@
 body{background:#0a0a0b;color:#fff;color-scheme:dark;padding-top:env(safe-area-inset-top);isolation:isolate}
 body::before{content:"";position:absolute;inset:0 0 auto;height:400px;z-index:-1;background:linear-gradient(90deg,rgba(0,0,0,.6),transparent 75%),linear-gradient(rgba(0,0,0,.35),transparent 40%),url(https://images.unsplash.com/photo-1758314810740-9c18acdc0154?auto=format&fit=crop&q=80&w=1400) 70% 100%/cover;-webkit-mask:linear-gradient(#000 35%,transparent);mask:linear-gradient(#000 35%,transparent)}
 .wrap{padding-left:12px;padding-right:12px}.top{padding:0 10px}h1{font-size:40px;font-weight:600;letter-spacing:-.035em;margin:64px 10px 18px}
-.wrap>.sub{padding:0 10px}
+.wrap .sub{padding:0 10px}.tags{margin:0 10px 12px}
 .brand,.gh b,.rnd .tm.won,.glist a,.back{color:#fff}
 .sub,.hint,label,.lbl,.empty,.check,.sbh,.gh,.vs,.sc .h,.sc .t,.ppl .r,.ppl .st,.glist small,.rnd .tm,.cf .r span:first-child,.picked button,.pchip,.qrx{color:#b2b2b8}
 label,.lbl{font-size:14px;font-weight:500;letter-spacing:-.01em;text-transform:none;color:#d0d0d5}.tile small,.sc .h{text-transform:none;letter-spacing:0;font-size:13px}

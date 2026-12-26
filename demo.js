@@ -1,0 +1,86 @@
+// Test site only: sample data. Opens with ?demo, lasts for this tab. Everyone here is made up and nothing is sent or saved.
+(() => {
+  const L = localStorage, SS = sessionStorage, q = new URLSearchParams(location.search);
+  if (q.has('demo')) { SS.setItem('dpcDemo', '1'); SS.removeItem('dpcDemoG'); SS.removeItem('dpcBoards'); q.delete('demo'); history.replaceState(null, '', location.pathname + (String(q) ? '?' + q : '') + location.hash); }
+  if (!SS.getItem('dpcDemo')) return;
+  const ME = 'Aarav Sood', on = () => SS.getItem('dpcDemo');
+  const leave = () => ['dpcDemo', 'dpcDemoG', 'dpcBoards', 'dpcDemoSeen'].forEach(k => SS.removeItem(k));
+  // the saved login on this phone is hidden while sample data shows, never changed
+  const SP = Storage.prototype, { getItem, setItem, removeItem } = SP, mine = (s, k) => s === L && on() && /^dpc/.test(k);
+  SP.getItem = function (k) { return !mine(this, k) ? getItem.call(this, k) : k === 'dpcDashKey' ? 'sample' : k === 'dpcPlayerSession' ? JSON.stringify({ name: ME }) : k === 'dpcAppSeen' ? SS.getItem('dpcDemoSeen') : null; };
+  SP.setItem = function (k, v) { if (!mine(this, k)) return setItem.call(this, k, v); if (k === 'dpcAppSeen') SS.setItem('dpcDemoSeen', v); };
+  SP.removeItem = function (k) { if (!mine(this, k)) return removeItem.call(this, k); if (k === 'dpcDashKey') { leave(); setTimeout(() => location.reload(), 50); } };
+
+  let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647, int = (a, b) => a + Math.floor(rnd() * (b - a + 1));
+  const now = Date.now(), iso = h => new Date(now - h * 36e5).toISOString(), day = n => new Date(now + n * 864e5 + 198e5).toISOString().slice(0, 10);
+  const long = n => { const d = new Date(now + n * 864e5); return `${String(d.getDate()).padStart(2, '0')} ${d.toLocaleDateString('en-GB', { month: 'short' }).slice(0, 3)} ${d.getFullYear()}`; };
+  // ── people: name, rating, points ──
+  const BP = [['Ishaan Wadhwa', 3.72, 184], ['Tara Bhasin', 3.55, 171], ['Dhruv Ahluwalia', 3.61, 156], ['Naina Sethi', 3.38, 139], [ME, 3.47, 128], ['Veer Chadha', 3.41, 121], ['Reyansh Kohli', 3.52, 113], ['Mira Dutta', 3.29, 106], ['Zorawar Gill', 3.35, 98], ['Anika Suri', 3.18, 91], ['Yuvraj Bedi', 3.26, 84], ['Sara Lamba', 3.09, 77], ['Kunal Mahajan', 3.31, 69], ['Diya Oberoi', 3.02, 58], ['Arnav Puri', 3.14, 46], ['Rhea Talwar', 2.98, 39], ['Samar Grover', 3.05, 27], ['Myra Vohra', 2.91, 18]];
+  const FS = ['Vihaan Tandon', 'Kiara Nayyar', 'Aditi Marwah', 'Rudra Sabharwal', 'Pranav Kakkar', 'Inaya Rekhi', 'Neel Bajwa', 'Tanya Sodhi', 'Laksh Uppal', 'Jiya Anand', 'Manav Dhingra', 'Avni Chopra'].map((n, i) => [n, +(2.86 - i * .05 + (i % 3) * .03).toFixed(2), 142 - i * 11]);
+  const NP = ['Kabir Malhotra', 'Aisha Kapoor', 'Rohan Mehra', 'Leela Khurana', 'Jai Bindra', 'Nitya Sarin', 'Om Wahi', 'Zara Luthra', 'Parth Vij', 'Ira Sachdev'].map((n, i) => [n, +(4.62 - i * .07 + (i % 2) * .04).toFixed(2), 118 - i * 10]);
+  const table = P => { const am = [], tm = [], all = P.map(([n, r, s], i) => {
+    const me = n === ME, a = me ? 11 : Math.max(1, 15 - i + int(-2, 2)), t = me ? 7 : Math.max(1, 9 - (i >> 1) + int(-1, 1)), w = me ? 5 : Math.round(t * Math.max(.2, .8 - i * .04)), ts = Math.round(s * .4);
+    am.push({ 'Player Name': n, Score: s - ts, Rating: r, MP: a, Verified: i < 9 }); tm.push({ 'Player Name': n, Score: ts, Rating: r, MP: t, won: w, Loss: t - w, 'F Pts': w * 6 + (t - w) * 4, 'A pts': w * 3 + (t - w) * 6, Verified: i < 9 });
+    return { Name: n, Score: s, Rating: r, 'Matches played': a + t, 'Win rate': w / t, Verified: i < 9 }; });
+    const by = l => l.sort((x, y) => y.Score - x.Score); return [by(all), by(tm), by(am)]; };
+  const B = [[BP, 'breakPoint', 'breakPointOverall', 'breakPointTournament', 'breakPointAmericano'], [FS, 'firstServe', 'rankings', 'tournamentScores', 'firstServe'], [NP, 'netPositive', 'netPositiveOverall', 'netPositiveTournament', 'netPositiveAmericano']]
+    .map(([P, source, a, t, m]) => { const [x, y, z] = table(P); return { source, payload: { [a]: x, [t]: y, [m]: z } }; });
+  const RATE = Object.fromEntries([...BP, ...FS, ...NP].map(p => [p[0], p[1]])), pals = BP.map(p => p[0]).filter(n => n !== ME);
+
+  // ── your matches: 11 americanos, 7 tournament matches, 2 friendlies ──
+  const M = [], some = n => [...pals].sort(() => rnd() - .5).slice(0, n), six = t => { const o = Array(5).fill(0).map(() => Math.round(t / 6) + int(-3, 3)); return [...o, t - o.reduce((a, b) => a + b)].join(', '); };
+  [3, 1, 5, 2, 4, 1, 6, 3, 2, 5, 7].forEach((rank, i) => { const top = 104 + int(0, 8), tot = r => top - (r - 1) * 5, opp = some(7);
+    M.push({ date: long(-4 - i * 14), rank, total: tot(rank), venue: 'Breakpoint', matchId: 'BPAM0' + (32 - i * 2), matchType: 'Americano', playerName: ME, roundScores: six(tot(rank)), opponents: [1, 2, 3, 4, 5, 6, 7, 8].filter(r => r !== rank).map((r, j) => ({ rank: r, total: tot(r), rating: RATE[opp[j]], playerName: opp[j], roundScores: six(tot(r)) })) }); });
+  ['6-3', '6-4', '5-6', '6-2', '6-5', '3-6', '6-4'].forEach((score, i) => { const [p, a, b] = some(3); M.push({ date: long(-7 - (i >> 1) * 35), venue: 'Breakpoint', matchId: 'BPTM0' + (58 - i), matchType: 'Tournament', playerName: ME, partner: p, opp1: a, opp2: b, score, result: +score[0] > +score[2] ? 'W' : 'L' }); });
+  [['W', -2, ['Tara Bhasin', 'Veer Chadha', 'Mira Dutta']], ['L', -12, ['Naina Sethi', 'Zorawar Gill', 'Reyansh Kohli']]].forEach(([result, d, [p, a, b]], i) => M.push({ date: long(d), venue: 'Breakpoint', matchId: 'BPPM00' + (4 - i), matchType: 'Personal', playerName: ME, partner: p, opp1: a, opp2: b, score: '', result }));
+  const pts = (a, b, dp) => Array.from({ length: 22 }, (_, i) => { const d = new Date(now - (21 - i) * 7 * 864e5); return `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}, ${(a + (b - a) * i / 21 + Math.sin(i * .9) * (b < a ? 1 : .035)).toFixed(dp)}`; }).join('; ');
+  const DASH = { player: { name: ME, venue: 'Breakpoint', rating: 3.47, ratingHistory: pts(3.08, 3.47, 2), rankingHistory: pts(16, 5, 0) }, matches: M };
+
+  // ── games players added, and open games ──
+  const S = (seat, name, o = {}) => ({ seat, name, rating: RATE[name] ?? null, has_phone: true, member: true, answer: null, answered_at: null, ...o });
+  const game = (code, o, names, you) => ({ code, status: 'open', rounds: null, time: null, place: null, rmin: null, rmax: null, you, my_rating: 3.47, added_by: names[0], seats: names.map((n, i) => S(i + 1, n)), ...o });
+  let G; try { G = JSON.parse(SS.getItem('dpcDemoG')); } catch (e) {}
+  if (!G) { G = [
+    game('s1', { status: 'pending', date: day(0), rounds: [{ a: [1, 2], b: [3, 4], sets: [[4, 6], [7, 5], [8, 10]] }], scored_at: iso(1), scored_by_seat: 1 }, ['Veer Chadha', 'Mira Dutta', ME, 'Tara Bhasin'], 3),
+    game('s2', { date: day(1), time: '7 PM', place: 'South Ex', rmin: 3, rmax: 3.9 }, [ME, 'Naina Sethi', 'Dhruv Ahluwalia'], 1),
+    game('s3', { status: 'confirmed', date: day(-2), rounds: [{ a: [1, 2], b: [3, 4], sets: [[6, 2], [5, 7], [6, 4]] }], scored_at: iso(47), scored_by_seat: 1, confirmed_by: 'Veer Chadha', confirmed_at: iso(3) }, [ME, 'Tara Bhasin', 'Veer Chadha', 'Mira Dutta'], 1),
+    game('s4', { status: 'confirmed', date: day(-12), rounds: [{ a: [1, 2], b: [3, 4], sets: [[6, 4], [3, 6], [7, 5]] }], scored_at: iso(280), scored_by_seat: 1, confirmed_at: iso(256), auto: true }, ['Zorawar Gill', 'Reyansh Kohli', ME, 'Naina Sethi'], 3),
+    game('o1', { listed: 1, date: day(1), time: '8:30 PM', place: 'RK Puram', rmin: 3, rmax: 3.8 }, ['Reyansh Kohli', 'Anika Suri', 'Yuvraj Bedi'], null),
+    game('o2', { listed: 1, date: day(2), time: '7 AM', place: 'South Ex' }, ['Diya Oberoi', 'Samar Grover'], null),
+    game('o3', { listed: 1, date: day(4), time: '6 PM', place: 'South Ex', rmin: 4, rmax: 5 }, ['Kabir Malhotra', 'Aisha Kapoor'], null),
+    game('o4', { listed: 1, date: day(5), time: '9 PM', place: 'RK Puram', rmin: 3 }, ['Ishaan Wadhwa'], null)];
+    Object.assign(G[2].seats[2], { answer: 'yes', answered_at: iso(3) }); }
+  const next = (wd, w = 0) => { const d = (wd - new Date(day(0)).getUTCDay() + 7) % 7; return (d || 7) + w * 7; };
+  const EV = [['DPC Sunday // Intermediate 3.0+', next(0), '16:00', '19:00', 'South Ex', '2200', 16, 11], ['DPC Sunday // Lower Intermediate 2.4 - 3.0', next(0), '19:00', '22:00', 'South Ex', '2200', 16, 16], ['Americano Thursday // Intermediate 3.0+', next(4), '20:30', '22:30', 'RK Puram', '1800', 12, 7], ['DPC Sunday // Tournament, fixed partners', next(0, 1), '16:00', '20:00', 'South Ex', '2500', 24, 9]]
+    .map(([title, d, startTime, endTime, location, cost, totalSlots, n], i) => ({ e: { id: 'ev' + i, title, date: day(d), startTime, endTime, location, cost, totalSlots, game: 'Padel' }, r: Array.from({ length: n }, () => ({ eventId: 'ev' + i, status: 'confirmed' })) }));
+
+  // ── answers what Supabase would ──
+  const J = (x, status = 200) => new Response(JSON.stringify(x), { status, headers: { 'Content-Type': 'application/json' } }), no = m => J({ message: m }, 400);
+  const RPC = {
+    dashboard_for: () => DASH, pg_mine: () => G.filter(g => g.you), pg_open: () => G.filter(g => g.listed && !g.you && g.seats.length < 4).sort((a, b) => a.date.localeCompare(b.date)),
+    pg_view: (a, g) => g, pg_search: a => Object.keys(RATE).filter(n => n !== ME && n.toLowerCase().includes(a.q.toLowerCase())).slice(0, 8).map(n => ({ name: n, rating: RATE[n] })),
+    pg_create: ({ g }) => { const c = 'n' + Date.now().toString(36); G.unshift({ ...game(c, {}, [ME], 1), date: g.date, time: g.time || null, place: g.place || null, rmin: g.rmin ?? null, rmax: g.rmax ?? null, rounds: g.rounds || null, status: g.rounds ? 'pending' : 'open', scored_at: g.rounds ? iso(0) : null, scored_by_seat: g.rounds ? 1 : null, seats: [S(1, ME), ...g.seats.map(s => S(s.seat, s.name, { member: s.member, has_phone: s.member || !!s.phone }))] }); return c; },
+    pg_list: (a, g) => { g.listed = 1; return null; }, pg_join: (a, g) => { g.seats.push(S(a.seat_no, ME)); g.you = a.seat_no; return g; },
+    pg_score: (a, g) => Object.assign(g, { rounds: a.rounds, status: 'pending', scored_at: iso(0), scored_by_seat: g.you }),
+    pg_answer: (a, g) => { Object.assign(g.seats.find(s => s.seat === g.you), { answer: a.ok ? 'yes' : 'no', answered_at: iso(0) }); return Object.assign(g, a.ok ? { status: 'confirmed', confirmed_by: ME, confirmed_at: iso(0) } : { status: 'disputed', note: a.note }); },
+    pg_correct: (a, g) => Object.assign(g, { was: g.rounds, rounds: a.rounds, note: a.note, scored_by_seat: g.you, scored_at: iso(0) }),
+    pg_delete: (a, g) => { G = G.filter(x => x !== g); return null; }, pg_leave: (a, g) => { g.seats = g.seats.filter(s => s.seat !== g.you); g.you = null; return null; } };
+  const real = window.fetch;
+  window.fetch = async (u, o) => {
+    if (!on()) return real(u, o);
+    const url = String(u?.url || u); if (new URL(url, location).origin === location.origin || /^(data|blob):/.test(url)) return real(u, o);
+    await new Promise(r => setTimeout(r, 250));
+    const f = (url.match(/rpc\/(\w+)/) || [])[1];
+    if (RPC[f]) { const a = JSON.parse(o.body), g = G.find(x => x.code === a.c); if (a.c && !g) return no("This game link doesn't work any more."); const r = RPC[f](a, g); SS.setItem('dpcDemoG', JSON.stringify(G)); return J(r); }
+    if (url.includes('leaderboard_cache')) return J(B);
+    if (url.includes('games_cache')) return J([{ source: 'events', payload: EV.map(x => x.e) }, { source: 'rsvps', payload: EV.flatMap(x => x.r) }]);
+    return no('Sample data: nothing is sent.');
+  };
+  navigator.sendBeacon = () => true;
+
+  // ── what would leave the sample: say so instead ──
+  addEventListener('click', e => { if (on() && e.target.closest?.('#gWa,#gQr,#gCopy,a[href*="wa.me"],a[href*="/calender/"]')) { e.preventDefault(); e.stopPropagation(); alert('This is sample data, so there is nothing real to open or send here.'); } }, true);
+  if (/\/(wrapped|play)\//.test(location.pathname)) return;
+  addEventListener('DOMContentLoaded', () => { document.head.insertAdjacentHTML('beforeend', '<style>.demo{position:absolute;top:calc(20px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:4;min-height:44px;padding:0 15px;border:0;border-radius:22px;background:rgba(20,20,22,.72);color:#fff;font:600 13px system-ui,-apple-system,sans-serif;white-space:nowrap;box-shadow:inset 0 0 0 .5px #ffffff40;transition:opacity .2s}body:has(.ttl.on,.note.on,.dim.on) .demo{opacity:0;pointer-events:none}@media(max-width:345px){.demo{font-size:12px;padding:0 11px}}</style>');
+    const b = document.createElement('button'); b.className = 'demo'; b.textContent = 'Sample data. Log in'; b.onclick = () => { leave(); location.href = '../app/?real#login'; }; document.body.append(b); });
+})();
