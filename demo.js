@@ -1,12 +1,13 @@
 // Test site only: sample data. Opens with ?demo, lasts for this tab. Everyone here is made up and nothing is sent or saved.
+// Logged in for real, only two gaps are filled: no open games and no DPC games. Those say "sample" and joining them stays on the phone.
 (() => {
   const L = localStorage, SS = sessionStorage, q = new URLSearchParams(location.search);
   if (q.has('demo')) { SS.setItem('dpcDemo', '1'); SS.removeItem('dpcDemoG'); SS.removeItem('dpcBoards'); q.delete('demo'); history.replaceState(null, '', location.pathname + (String(q) ? '?' + q : '') + location.hash); }
-  if (!SS.getItem('dpcDemo')) return;
-  const ME = 'Aarav Sood', on = () => SS.getItem('dpcDemo');
+  const demo = !!SS.getItem('dpcDemo'), ME = 'Aarav Sood', on = () => SS.getItem('dpcDemo');
   const leave = () => ['dpcDemo', 'dpcDemoG', 'dpcBoards', 'dpcDemoSeen'].forEach(k => SS.removeItem(k));
   // the saved login on this phone is hidden while sample data shows, never changed
   const SP = Storage.prototype, { getItem, setItem, removeItem } = SP, mine = (s, k) => s === L && on() && /^dpc/.test(k);
+  if (demo) window.DPC_SAMPLE = true;
   SP.getItem = function (k) { return !mine(this, k) ? getItem.call(this, k) : k === 'dpcDashKey' ? 'sample' : k === 'dpcPlayerSession' ? JSON.stringify({ name: ME }) : k === 'dpcAppSeen' ? SS.getItem('dpcDemoSeen') : null; };
   SP.setItem = function (k, v) { if (!mine(this, k)) return setItem.call(this, k, v); if (k === 'dpcAppSeen') SS.setItem('dpcDemoSeen', v); };
   SP.removeItem = function (k) { if (!mine(this, k)) return removeItem.call(this, k); if (k === 'dpcDashKey') { leave(); setTimeout(() => location.reload(), 50); } };
@@ -36,6 +37,17 @@
   const pts = (a, b, dp) => Array.from({ length: 22 }, (_, i) => { const d = new Date(now - (21 - i) * 7 * 864e5); return `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}, ${(a + (b - a) * i / 21 + Math.sin(i * .9) * (b < a ? 1 : .035)).toFixed(dp)}`; }).join('; ');
   const DASH = { player: { name: ME, venue: 'Breakpoint', rating: 3.47, ratingHistory: pts(3.08, 3.47, 2), rankingHistory: pts(16, 5, 0) }, matches: M };
 
+  const others = {};
+  function view(n) {
+    if (others[n]) return others[n]; const b = B.find(b => Object.values(b.payload)[0].some(r => r.Name === n)); if (!b) return null;
+    seed = [...n].reduce((a, c) => a * 31 + c.charCodeAt(0) & 0xffffff, 7) + 1; for (let i = 0; i < 5; i++) rnd();
+    const [all, tm, am] = Object.values(b.payload), f = l => l.find(r => (r.Name || r['Player Name']) === n), t = f(tm), a = f(am), rk = all.indexOf(f(all)) + 1, R = f(all).Rating, names = all.map(r => r.Name).filter(x => x !== n);
+    const [venue, code] = { breakPoint: ['Breakpoint', 'BP'], firstServe: ['First Serve', 'FS'], netPositive: ['Net Positive', 'NP'] }[b.source], pick = c => { const l = [...names]; return Array.from({ length: c }, () => l.splice(int(0, l.length - 1), 1)[0]); }, X = [];
+    for (let i = 0; i < a.MP; i++) { const rank = Math.min(8, Math.max(1, Math.ceil(rk / 2) + int(-2, 3))), top = 104 + int(0, 8), tot = r => top - (r - 1) * 5, o = pick(7); X.push([4 + i * 11, { date: long(-4 - i * 11), rank, total: tot(rank), venue, matchId: code + 'AM0' + (32 - i), matchType: 'Americano', playerName: n, roundScores: six(tot(rank)), opponents: [1, 2, 3, 4, 5, 6, 7, 8].filter(r => r !== rank).map((r, j) => ({ rank: r, total: tot(r), rating: RATE[o[j]], playerName: o[j] })) }]); }
+    for (let i = 0; i < t.MP; i++) { const W = (i * t.won) % t.MP < t.won, [p, x, y] = pick(3); X.push([7 + i * 17, { date: long(-7 - i * 17), venue, matchId: code + 'TM0' + (58 - i), matchType: 'Tournament', playerName: n, partner: p, opp1: x, opp2: y, score: W ? '6-' + int(2, 5) : int(2, 5) + '-6', result: W ? 'W' : 'L' }]); }
+    return others[n] = { player: { ratingHistory: pts(R - .32, R, 2), rankingHistory: pts(Math.min(all.length, rk + 6), rk, 0) }, matches: X.sort((p, q) => p[0] - q[0]).map(q => q[1]) };
+  }
+
   // ── games players added, and open games ──
   const S = (seat, name, o = {}) => ({ seat, name, rating: RATE[name] ?? null, has_phone: true, member: true, answer: null, answered_at: null, ...o });
   const game = (code, o, names, you) => ({ code, status: 'open', rounds: null, time: null, place: null, rmin: null, rmax: null, you, my_rating: 3.47, added_by: names[0], seats: names.map((n, i) => S(i + 1, n)), ...o });
@@ -58,17 +70,28 @@
   const J = (x, status = 200) => new Response(JSON.stringify(x), { status, headers: { 'Content-Type': 'application/json' } }), no = m => J({ message: m }, 400);
   const RPC = {
     dashboard_for: () => DASH, pg_mine: () => G.filter(g => g.you), pg_open: () => G.filter(g => g.listed && !g.you && g.seats.length < 4).sort((a, b) => a.date.localeCompare(b.date)),
-    pg_view: (a, g) => g, pg_search: a => Object.keys(RATE).filter(n => n !== ME && n.toLowerCase().includes(a.q.toLowerCase())).slice(0, 8).map(n => ({ name: n, rating: RATE[n] })),
+    player_view: a => view(a.n), pg_view: (a, g) => g, pg_search: a => Object.keys(RATE).filter(n => n !== ME && n.toLowerCase().includes(a.q.toLowerCase())).slice(0, 8).map(n => ({ name: n, rating: RATE[n] })),
     pg_create: ({ g }) => { const c = 'n' + Date.now().toString(36); G.unshift({ ...game(c, {}, [ME], 1), date: g.date, time: g.time || null, place: g.place || null, rmin: g.rmin ?? null, rmax: g.rmax ?? null, rounds: g.rounds || null, status: g.rounds ? 'pending' : 'open', scored_at: g.rounds ? iso(0) : null, scored_by_seat: g.rounds ? 1 : null, seats: [S(1, ME), ...g.seats.map(s => S(s.seat, s.name, { member: s.member, has_phone: s.member || !!s.phone }))] }); return c; },
     pg_list: (a, g) => { g.listed = 1; return null; }, pg_join: (a, g) => { g.seats.push(S(a.seat_no, ME)); g.you = a.seat_no; return g; },
     pg_score: (a, g) => Object.assign(g, { rounds: a.rounds, status: 'pending', scored_at: iso(0), scored_by_seat: g.you }),
     pg_answer: (a, g) => { Object.assign(g.seats.find(s => s.seat === g.you), { answer: a.ok ? 'yes' : 'no', answered_at: iso(0) }); return Object.assign(g, a.ok ? { status: 'confirmed', confirmed_by: ME, confirmed_at: iso(0) } : { status: 'disputed', note: a.note }); },
     pg_correct: (a, g) => Object.assign(g, { was: g.rounds, rounds: a.rounds, note: a.note, scored_by_seat: g.you, scored_at: iso(0) }),
     pg_delete: (a, g) => { G = G.filter(x => x !== g); return null; }, pg_leave: (a, g) => { g.seats = g.seats.filter(s => s.seat !== g.you); g.you = null; return null; } };
+  // the same open games for a real login, marked as samples, any level
+  const X = [['RK Puram', 1, '8:30 PM', 3], ['South Ex', 2, '7 AM', 2], ['South Ex', 4, '6 PM', 2], ['RK Puram', 5, '9 PM', 1]].map(([p, d, time, n], i) => ({ ...game('x' + i, { date: day(d), time, place: p + ' (sample)' }, pals.slice(i * 3, i * 3 + n), null), my_rating: null }));
   const real = window.fetch;
   window.fetch = async (u, o) => {
-    if (!on()) return real(u, o);
-    const url = String(u?.url || u); if (new URL(url, location).origin === location.origin || /^(data|blob):/.test(url)) return real(u, o);
+    const url = String(u?.url || u);
+    if (!on()) {
+      const f = (url.match(/rpc\/(\w+)/) || [])[1], a = f && o?.body ? JSON.parse(o.body) : {};
+      if (/^x\d$/.test(a.c)) { const g = X.find(x => x.code === a.c); if (f === 'pg_join') { let n = 'You'; try { n = JSON.parse(getItem.call(L, 'dpcPlayerSession')).name || n; } catch (e) {} g.seats.push({ ...S(a.seat_no, n) }); g.you = a.seat_no; } return J(g); }
+      const r = await real(u, o);
+      if (f === 'pg_open') { const l = r.ok ? await r.clone().json().catch(() => []) : []; return l.length || r.status === 400 ? r : J(X.filter(g => !g.you)); }
+      if (f === 'pg_mine' && r.ok) return J([...X.filter(g => g.you), ...await r.json()]);
+      if (url.includes('games_cache') && r.ok) { const l = await r.json(), e = l.find(x => x.source === 'events'), q = l.find(x => x.source === 'rsvps'); if (e && q && !e.payload.some(x => x.date >= day(0) && x.game !== 'League')) { e.payload.push(...EV.map(x => ({ ...x.e, title: x.e.title + ' (sample)' }))); q.payload.push(...EV.flatMap(x => x.r)); } return J(l); }
+      return r;
+    }
+    if (new URL(url, location).origin === location.origin || /^(data|blob):/.test(url)) return real(u, o);
     await new Promise(r => setTimeout(r, 250));
     const f = (url.match(/rpc\/(\w+)/) || [])[1];
     if (RPC[f]) { const a = JSON.parse(o.body), g = G.find(x => x.code === a.c); if (a.c && !g) return no("This game link doesn't work any more."); const r = RPC[f](a, g); SS.setItem('dpcDemoG', JSON.stringify(G)); return J(r); }
@@ -76,6 +99,7 @@
     if (url.includes('games_cache')) return J([{ source: 'events', payload: EV.map(x => x.e) }, { source: 'rsvps', payload: EV.flatMap(x => x.r) }]);
     return no('Sample data: nothing is sent.');
   };
+  if (!demo) return;
   navigator.sendBeacon = () => true;
 
   // ── what would leave the sample: say so instead ──
