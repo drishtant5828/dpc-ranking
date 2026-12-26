@@ -2,14 +2,14 @@
 // Logged in for real, only two gaps are filled: no open games and no DPC games. Those say "sample" and joining them stays on the phone.
 (() => {
   const L = localStorage, SS = sessionStorage, q = new URLSearchParams(location.search);
-  if (q.has('demo')) { SS.setItem('dpcDemo', '1'); SS.removeItem('dpcDemoG'); SS.removeItem('dpcBoards'); q.delete('demo'); history.replaceState(null, '', location.pathname + (String(q) ? '?' + q : '') + location.hash); }
+  if (q.has('demo')) { SS.setItem('dpcDemo', '1'); SS.removeItem('dpcDemoG'); SS.removeItem('dpcDemoRsvp'); SS.removeItem('dpcBoards'); q.delete('demo'); history.replaceState(null, '', location.pathname + (String(q) ? '?' + q : '') + location.hash); }
   const demo = !!SS.getItem('dpcDemo'), ME = 'Aarav Sood', on = () => SS.getItem('dpcDemo');
-  const leave = () => ['dpcDemo', 'dpcDemoG', 'dpcBoards', 'dpcDemoSeen'].forEach(k => SS.removeItem(k));
+  const leave = () => ['dpcDemo', 'dpcDemoG', 'dpcBoards', 'dpcDemoSeen', 'dpcDemoRsvp'].forEach(k => SS.removeItem(k));
   // the saved login on this phone is hidden while sample data shows, never changed
   const SP = Storage.prototype, { getItem, setItem, removeItem } = SP, mine = (s, k) => s === L && on() && /^dpc/.test(k);
   if (demo) window.DPC_SAMPLE = true;
-  SP.getItem = function (k) { return !mine(this, k) ? getItem.call(this, k) : k === 'dpcDashKey' ? 'sample' : k === 'dpcPlayerSession' ? JSON.stringify({ name: ME }) : k === 'dpcAppSeen' ? SS.getItem('dpcDemoSeen') : null; };
-  SP.setItem = function (k, v) { if (!mine(this, k)) return setItem.call(this, k, v); if (k === 'dpcAppSeen') SS.setItem('dpcDemoSeen', v); };
+  SP.getItem = function (k) { return !mine(this, k) ? getItem.call(this, k) : k === 'dpcDashKey' ? 'sample' : k === 'dpcPlayerSession' ? JSON.stringify({ name: ME }) : k === 'dpcAppSeen' ? SS.getItem('dpcDemoSeen') : k === 'dpcPlayerPhone' ? '9800000000' : k === 'dpc_rsvpd_v3' ? SS.getItem('dpcDemoRsvp') || '{"ev0":{"status":"confirmed"}}' : null; };
+  SP.setItem = function (k, v) { if (!mine(this, k)) return setItem.call(this, k, v); if (k === 'dpcAppSeen') SS.setItem('dpcDemoSeen', v); if (k === 'dpc_rsvpd_v3') SS.setItem('dpcDemoRsvp', v); };
   SP.removeItem = function (k) { if (!mine(this, k)) return removeItem.call(this, k); if (k === 'dpcDashKey') { leave(); setTimeout(() => location.reload(), 50); } };
 
   let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647, int = (a, b) => a + Math.floor(rnd() * (b - a + 1));
@@ -57,6 +57,8 @@
     game('s2', { date: day(1), time: '7 PM', place: 'South Ex', rmin: 3, rmax: 3.9 }, [ME, 'Naina Sethi', 'Dhruv Ahluwalia'], 1),
     game('s3', { status: 'confirmed', date: day(-2), rounds: [{ a: [1, 2], b: [3, 4], sets: [[6, 2], [5, 7], [6, 4]] }], scored_at: iso(47), scored_by_seat: 1, confirmed_by: 'Veer Chadha', confirmed_at: iso(3) }, [ME, 'Tara Bhasin', 'Veer Chadha', 'Mira Dutta'], 1),
     game('s4', { status: 'confirmed', date: day(-12), rounds: [{ a: [1, 2], b: [3, 4], sets: [[6, 4], [3, 6], [7, 5]] }], scored_at: iso(280), scored_by_seat: 1, confirmed_at: iso(256), auto: true }, ['Zorawar Gill', 'Reyansh Kohli', ME, 'Naina Sethi'], 3),
+    game('s5', { date: day(3), time: '9 PM', place: 'RK Puram', rmin: 3, rmax: 4 }, ['Ishaan Wadhwa', 'Anika Suri', ME], 3),
+    game('s6', { status: 'pending', date: day(-1), rounds: [{ a: [1, 2], b: [3, 4], sets: [[7, 5], [6, 3]] }], scored_at: iso(14), scored_by_seat: 1 }, [ME, 'Reyansh Kohli', 'Yuvraj Bedi', 'Sara Lamba'], 1),
     game('o1', { listed: 1, date: day(1), time: '8:30 PM', place: 'RK Puram', rmin: 3, rmax: 3.8 }, ['Reyansh Kohli', 'Anika Suri', 'Yuvraj Bedi'], null),
     game('o2', { listed: 1, date: day(2), time: '7 AM', place: 'South Ex' }, ['Diya Oberoi', 'Samar Grover'], null),
     game('o3', { listed: 1, date: day(4), time: '6 PM', place: 'South Ex', rmin: 4, rmax: 5 }, ['Kabir Malhotra', 'Aisha Kapoor'], null),
@@ -82,6 +84,8 @@
   const real = window.fetch;
   window.fetch = async (u, o) => {
     const url = String(u?.url || u);
+    const fake = /rsvp_inbox/.test(url) ? J(null, 201) : /"(add|remove)RSVP"/.test(o?.body || '') ? J({ ok: true, data: {} }) : null;
+    if (fake && (on() || /"event_?id":"ev\d"/i.test(o.body))) { await new Promise(r => setTimeout(r, 400)); return fake; }
     if (!on()) {
       const f = (url.match(/rpc\/(\w+)/) || [])[1], a = f && o?.body ? JSON.parse(o.body) : {};
       if (/^x\d$/.test(a.c)) { const g = X.find(x => x.code === a.c); if (f === 'pg_join') { let n = 'You'; try { n = JSON.parse(getItem.call(L, 'dpcPlayerSession')).name || n; } catch (e) {} g.seats.push({ ...S(a.seat_no, n) }); g.you = a.seat_no; } return J(g); }
@@ -103,7 +107,7 @@
   navigator.sendBeacon = () => true;
 
   // ── what would leave the sample: say so instead ──
-  addEventListener('click', e => { if (on() && e.target.closest?.('#gWa,#gQr,#gCopy,a[href*="wa.me"],a[href*="/calender/"]')) { e.preventDefault(); e.stopPropagation(); alert('This is sample data, so there is nothing real to open or send here.'); } }, true);
+  addEventListener('click', e => { if (on() && e.target.closest?.('#gWa,#gQr,#gCopy,a[href*="wa.me"]')) { e.preventDefault(); e.stopPropagation(); alert('This is sample data, so there is nothing real to open or send here.'); } }, true);
   if (/\/(wrapped|play)\//.test(location.pathname)) return;
   addEventListener('DOMContentLoaded', () => { document.head.insertAdjacentHTML('beforeend', '<style>.demo{position:absolute;top:calc(20px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:4;min-height:44px;padding:0 15px;border:0;border-radius:22px;background:rgba(20,20,22,.72);color:#fff;font:600 13px system-ui,-apple-system,sans-serif;white-space:nowrap;box-shadow:inset 0 0 0 .5px #ffffff40;transition:opacity .2s}body:has(.ttl.on,.note.on,.dim.on) .demo{opacity:0;pointer-events:none}@media(max-width:345px){.demo{font-size:12px;padding:0 11px}}</style>');
     const b = document.createElement('button'); b.className = 'demo'; b.textContent = 'Sample data. Log in'; b.onclick = () => { leave(); location.href = '../app/?real#login'; }; document.body.append(b); });

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><script src="../demo.js?v=2"></script>
+<head><script src="../demo.js?v=3"></script>
 <script src="../errors.js?v=1"></script>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
@@ -404,8 +404,8 @@ async function game(code){
   let act = "";
   if (g.status === "open" && empty.length && !g.you) act = `<div class="card"><span class="lbl">Join this game</span>
       ${KEY ? "" : `<input class="inp" id="jName" placeholder="Your name"/><input class="inp" style="margin-top:8px" id="jPhone" inputmode="numeric" placeholder="Your phone"/>`}
-      ${outside ? `<div class="hint" style="color:#c4622d">This game is for ${esc(lv[1])}. You're ${(+g.my_rating).toFixed(2)}. You can still join.</div>` : lv && g.my_rating != null ? `<div class="hint">Your rating ${(+g.my_rating).toFixed(2)} fits this game.</div>` : ""}
-      <button class="cta" id="gJoin">${outside ? "Join anyway" : "Join"}</button><div id="gMsg"></div></div>`;
+      ${outside ? `<div class="hint" style="color:#c4622d">This game is for ${esc(lv[1])}. You're ${(+g.my_rating).toFixed(2)}, so you can't join this one.</div>` : lv && g.my_rating != null ? `<div class="hint">Your rating ${(+g.my_rating).toFixed(2)} fits this game.</div>` : ""}
+      ${outside ? "" : `<button class="cta" id="gJoin">Join</button>`}<div id="gMsg"></div></div>`;
   else if (g.status === "open" && full && g.you === 1) act = `<div class="card"><span class="lbl">Played? Add the score</span>${phoneField}<div id="gRounds"></div>
       <div id="gMsg"></div><button class="cta" id="gScore">Save and send to confirm</button></div>`;
   else if (canAnswer) act = `<div class="card"><span class="lbl">Is this score right?</span>${phoneField}
