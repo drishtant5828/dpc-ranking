@@ -23,3 +23,4 @@ h1,h1[style]{position:sticky;top:0;z-index:5;height:60px;line-height:60px;margin
 .hint.planOnly,#fLvlSaid{display:none!important}
 /* clean: solid flat cards, as in the app */
 body::before{height:240px}.card,.cf,.qrd{background:#1a1a1c;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}.inp,select.inp,.sb,.gcard{background-color:#252528;border-color:transparent}.seg{background:#111113}.seg button.on,.seg [class*=glide]{background:#48484d;box-shadow:none}.pchip,.picked{background:#252528;border-color:transparent}.pchip.on{background:#2b66f6}.cta{box-shadow:none}.top .back{background:#1a1a1ce0;box-shadow:none}
+h1,h1[style]{text-align:left;font-size:22px;letter-spacing:-.03em;padding:0 16px 0 71px}
