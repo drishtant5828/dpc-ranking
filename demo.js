@@ -22,7 +22,7 @@
   const table = P => { const am = [], tm = [], all = P.map(([n, r, s], i) => {
     const me = n === ME, a = me ? 11 : Math.max(1, 15 - i + int(-2, 2)), t = me ? 7 : Math.max(1, 9 - (i >> 1) + int(-1, 1)), w = me ? 5 : Math.round(t * Math.max(.2, .8 - i * .04)), ts = Math.round(s * .4);
     am.push({ 'Player Name': n, Score: s - ts, Rating: r, MP: a, Verified: i < 9 }); tm.push({ 'Player Name': n, Score: ts, Rating: r, MP: t, won: w, Loss: t - w, 'F Pts': w * 6 + (t - w) * 4, 'A pts': w * 3 + (t - w) * 6, Verified: i < 9 });
-    return { Name: n, Score: s, Rating: r, 'Matches played': a + t, 'Win rate': w / t, Verified: i < 9 }; });
+    return { Name: n, Score: s, Rating: r, 'Matches played': a + t, 'Win rate': w / t, Verified: i < 9, Reliability: me ? 73 : Math.min(88, 14 + (a + t) * 3) }; });
     const by = l => l.sort((x, y) => y.Score - x.Score); return [by(all), by(tm), by(am)]; };
   const B = [[BP, 'breakPoint', 'breakPointOverall', 'breakPointTournament', 'breakPointAmericano'], [FS, 'firstServe', 'rankings', 'tournamentScores', 'firstServe'], [NP, 'netPositive', 'netPositiveOverall', 'netPositiveTournament', 'netPositiveAmericano']]
     .map(([P, source, a, t, m]) => { const [x, y, z] = table(P); return { source, payload: { [a]: x, [t]: y, [m]: z } }; });
@@ -86,6 +86,17 @@
   const real = window.fetch;
   window.fetch = async (u, o) => {
     const url = String(u?.url || u);
+    // Coaching: real coaches, sample times. Requests never leave the test site.
+    if (/script\.google\.com/.test(url) && /\/coaching\//.test(location.pathname)) return J(o?.method === 'POST' ? { success: true } : []);
+    if (url.includes('coaching_cache')) {
+      const r = await real(u, o); if (!r.ok) return r;
+      const l = await r.json(), g = k => l.find(x => x.source === k), c = g('coaches')?.payload || [], at = g('locations')?.payload || [], sl = g('slots'), op = g('open_sessions');
+      if (sl && !sl.payload.length && c.length && at.length) {
+        sl.payload = c.flatMap((x, a) => [1, 2, 3, 5, 6, 8].flatMap(n => ['07:00', '08:00', '18:00', '19:00'].filter((_, i) => (i + n + a) % 3).map((t, i) => ({ id: a + '-' + n + '-' + t, coach_id: x.id, location_id: at[(n + a) % at.length].id, date: day(n), start_time: t, end_time: t, level: '', status: 'open', signups: (n + i) % 5 === 0 ? 3 : 0 }))));
+        if (op) op.payload = [{ coach_id: c[0].id, coach_name: c[0].name, location_id: at[0].id, location_name: at[0].name, date: day(2), start_time: '18:00', session_type: '1:3', spots_left: 2 }];
+      }
+      return J(l);
+    }
     const fake = /rsvp_inbox/.test(url) ? J(null, 201) : /"(add|remove)RSVP"/.test(o?.body || '') ? J({ ok: true, data: {} }) : null;
     if (fake && (on() || /"event_?id":"ev\d"/i.test(o.body))) { await new Promise(r => setTimeout(r, 400)); return fake; }
     if (!on()) {
@@ -111,7 +122,7 @@
 
   // ── what would leave the sample: say so instead ──
   addEventListener('click', e => { if (on() && e.target.closest?.('#gWa,#gQr,#gCopy,a[href*="wa.me"]')) { e.preventDefault(); e.stopPropagation(); alert('This is sample data, so there is nothing real to open or send here.'); } }, true);
-  if (/\/(wrapped|play)\//.test(location.pathname)) return;
+  if (/\/(wrapped|play|coaching)\//.test(location.pathname)) return;
   addEventListener('DOMContentLoaded', () => { document.head.insertAdjacentHTML('beforeend', '<style>.demo{position:absolute;top:calc(20px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:4;min-height:44px;padding:0 15px;border:0;border-radius:22px;background:rgba(20,20,22,.72);color:#fff;font:600 13px system-ui,-apple-system,sans-serif;white-space:nowrap;box-shadow:inset 0 0 0 .5px #ffffff40;transition:opacity .2s}body:has(.hd,.ttl.on,.note.on,.dim.on) .demo{opacity:0;pointer-events:none}@media(max-width:345px){.demo{font-size:12px;padding:0 11px}}</style>');
     const b = document.createElement('button'); b.className = 'demo'; b.textContent = 'Sample. Log in'; b.onclick = () => { leave(); location.href = '../app/?real#login'; }; document.body.append(b);
     document.addEventListener('scroll', e => { if (e.target.id === 'view') b.style.visibility = e.target.scrollTop > 20 ? 'hidden' : ''; }, true); });

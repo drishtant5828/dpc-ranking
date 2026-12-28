@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><script src="../demo.js?v=8"></script>
+<head><script src="../demo.js?v=9"></script>
 <script src="../errors.js?v=1"></script>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
@@ -137,7 +137,7 @@ function wrap(player, matches, boards, dpl){
   const champs = new Set((dpl?.titles || []).flatMap(t => w.wins ? t[2] : [...t[2], ...t[3]]).map(low));
   w.ahead = { played: part(P, q => q.m < total), rating: part(P, q => q.r < w.rating), won: part(Q, q => q.w < won), final: w.pod.length ? Math.min(99, Math.floor(100 * (1 - champs.size / P.length))) : 0, day: best ? Math.floor(100 * (best.of - best.rank) / best.of) : 0,
     closer: part(Q3, q => q.w / q.m < won / tm), bandit: part(Q3, q => q.d / q.m < (gf - ga) / tm), glass: part(Q3, q => q.a / q.m > ga / tm) };
-  w.cards = earned(w); w.shot = padelName(w);
+  w.cards = earned(w); w.shot = padelShot(w);
   return w;
 }
 // Played the league but no DPC match yet: a short story with the league record.
@@ -178,42 +178,43 @@ function tidyMatches(ms, dpl){
     .map(m => { const t = new Date(T(m.date) + off * 864e5); return isNaN(t) ? m : { ...m, day: t.getUTCDay(), at: +t, date: `${t.getUTCDate()} ${MONTHS[t.getUTCMonth()].slice(0, 3)} ${t.getUTCFullYear()}` }; });
 }
 const RULES = {
-  addict: ['Americano Addict', w => w.am >= 5 && !w.tm && 3 + w.am / 20, w => [w.am, 'americanos', 'Tournaments? Never heard of them.']],
-  runner: ['The Front Runner', w => w.top3 >= 2 && w.top3 / w.am >= .4 && 2.6 + w.top3 / w.am, w => [w.top3 + ' times', 'in the top 3', 'Same person, same podium, different americano.']],
-  comeback: ['The Comeback', w => w.back >= .1 && 2.4 + w.back, w => ['+' + w.back.toFixed(2), 'back up from your lowest rating', 'Never count you out.']],
-  climber: ['The Climber', w => w.gain >= .15 && 2.3 + w.gain, w => ['+' + w.gain.toFixed(2), 'on your rating this year', 'Someone has been practising.']],
-  closer: ['The Closer', w => w.tm >= 3 && w.won / w.tm >= .6 && 2.2 + w.won / w.tm, w => [pct(w.won / w.tm), 'of tournament matches won', 'You finish what you start.']],
-  nail: ['The Nail Biter', w => w.close.length >= 2 && 2 + w.close.length / w.tm, w => [pct(w.close.length / w.tm), 'of your tournament matches were decided by one game', 'Terrible for the heart. Great to watch.']],
-  bandit: ['Bandeja Bandit', w => w.tm >= 3 && (w.gf - w.ga) / w.tm >= 2 && 2.55 + (w.gf - w.ga) / w.tm / 5, w => ['+' + ((w.gf - w.ga) / w.tm).toFixed(1), 'games ahead in an average match', 'Up goes the lob. Down comes the point.']],
-  glass: ['The Glass Whisperer', w => w.tm >= 3 && w.ga / w.tm <= 3.5 && 3.02, w => [(w.ga / w.tm).toFixed(1), 'games is all a pair usually gets off you', 'Everything comes back off the glass.']],
-  all: ['The All Rounder', w => w.mates.length >= 2 && 2 + w.mates.length / 4, w => [w.mates.length, 'different tournament partners', 'You get along with everyone.']],
-  regular: ['The Regular', w => w.total >= 8 && 2 + w.fewer / w.players, w => ['+' + pct(w.total / w.avgM - 1), 'more matches than the average DPC player', 'The court has your name on it.']],
-  social: ['The Social Lob', w => w.total >= 6 && w.tm >= 3 && w.won / w.tm < .45 && 2.7, w => [w.total, 'matches, purely for the love of it', 'The score is not why you are here.']],
-  comp: ['The Competitor', w => (w.pod.length || w.tm >= 4) && 2.1 + w.pod.length / 3, w => w.pod.length ? [pl(w.pod.length, 'final'), 'reached in DPC tournaments', 'Sundays are for finals.'] : [w.tm, 'tournament matches', 'You like it when it counts.']],
-  fresh: ['The Fresh Start', w => w.late && w.total >= 4 ? 2.6 : w.total < 8 && .5, w => w.late && w.total >= 4 ? [w.total, `matches since ${w.late}`, 'Joined late. Made up for it.'] : [w.total, w.total === 1 ? 'match in the book' : 'matches in the book', 'Every regular started right here.']],
+  addict: ['Americano Fan', w => w.am >= 5 && !w.tm && 3 + w.am / 20, w => [w.am, 'americanos played this year', 'You love the format, and it shows.']],
+  runner: ['The Front Runner', w => w.top3 >= 2 && w.top3 / w.am >= .4 && 2.6 + w.top3 / w.am, w => [w.top3 + ' times', 'you finished in the top 3 of an americano', 'Every time you play, you’re a contender.']],
+  comeback: ['The Comeback', w => w.back >= .1 && 2.4 + w.back, w => ['+' + w.back.toFixed(2), 'is how much your rating climbed back up', 'You came back stronger.']],
+  climber: ['The Climber', w => w.gain >= .15 && 2.3 + w.gain, w => ['+' + w.gain.toFixed(2), 'is how much your rating went up this year', 'Your hard work is paying off.']],
+  closer: ['The Closer', w => w.tm >= 3 && w.won / w.tm >= .6 && 2.2 + w.won / w.tm, w => [pct(w.won / w.tm), 'of your tournament matches won', 'When it matters, you get it done.']],
+  nail: ['The Nail Biter', w => w.close.length >= 2 && 2 + w.close.length / w.tm, w => [pct(w.close.length / w.tm), 'of your tournament matches finished just one game apart', 'You fight for every single point.']],
+  bandit: ['Bandeja Bandit', w => w.tm >= 3 && (w.gf - w.ga) / w.tm >= 2 && 2.55 + (w.gf - w.ga) / w.tm / 5, w => ['+' + ((w.gf - w.ga) / w.tm).toFixed(1), 'more games than your opponents in an average tournament match', 'You take charge of the court.']],
+  glass: ['The Glass Whisperer', w => w.tm >= 3 && w.ga / w.tm <= 3.5 && 3.02, w => [(w.ga / w.tm).toFixed(1), 'games is all your opponents win in an average tournament match', 'Your defence is so hard to beat.']],
+  all: ['The All Rounder', w => w.mates.length >= 2 && 2 + w.mates.length / 4, w => [w.mates.length, 'different partners in tournaments', 'Everyone loves playing with you.']],
+  regular: ['The Regular', w => w.total >= 8 && 2 + w.fewer / w.players, w => [(w.total / w.avgM).toFixed(1) + 'x', 'as many matches as the average DPC player', 'You’re the heart of this community.']],
+  social: ['The Social Lob', w => w.total >= 6 && w.tm >= 3 && w.won / w.tm < .45 && 2.7, w => [w.total, 'matches played this year', 'You bring the good energy to every game.']],
+  comp: ['The Competitor', w => (w.pod.length || w.tm >= 4) && 2.1 + w.pod.length / 3, w => w.pod.length ? [pl(w.pod.length, 'final'), 'reached in DPC tournaments', 'You shine on the big day.'] : [w.tm, 'tournament matches played this year', 'You love the big occasion.']],
+  fresh: ['The Fresh Start', w => w.late && w.total >= 4 ? 2.6 : w.total < 8 && .5, w => w.late && w.total >= 4 ? [w.total, `matches played since ${w.late}`, 'What a way to start.'] : [w.total, w.total === 1 ? 'match played this year' : 'matches played this year', 'Your DPC journey has begun.']],
 };
 // Three at most, and never two that say the same thing.
 const KIN = [['climber', 'comeback'], ['closer', 'bandit', 'glass'], ['regular', 'social', 'addict']];
 function earned(w){
   const all = Object.keys(RULES).map(k => ({ k, s: RULES[k][1](w) || 0 })).filter(c => c.s).sort((a, b) => b.s - a.s), out = [];
   for (const c of all) if (out.length < 3 && (c.s >= 1 || !out.length) && !KIN.some(g => g.includes(c.k) && out.some(o => g.includes(o.k)))) out.push({ k: c.k, name: RULES[c.k][0], say: RULES[c.k][2](w) });
-  return out.length ? out : [{ k: 'comp', name: RULES.comp[0], say: [pl(w.total, 'match'), 'this year', 'You showed up.'] }];
+  return out.length ? out : [{ k: 'comp', name: RULES.comp[0], say: [pl(w.total, 'match'), 'played this year', 'Great to have you on court.'] }];
 }
-// ── padel name: how you play + the shot you are, each with its reason ──
+// ── which padel shot they are: the first one that fits, with its reason ──
 const SHOTS = {
-  Serve: ['Every point starts with one.', 'M70-42Q150-92 250 0Q290-52 336-34'], Remate: ['The smash that ends the point.', 'M118-128L250 0Q290-150 340-176'],
-  Bajada: ['Off the back glass, defence into attack.', 'M24-60L58-112L205-48L292 0Q312-26 336-20'], Chiquita: ['Soft, low and right at their feet.', 'M24-26Q160-124 300-6'],
-  Volley: ['Taken early, up at the net.', 'M96-92L286 0Q310-36 336-28'], Globo: ['The lob. Everyone looks up.', 'M30-30Q180-300 296 0Q316-34 336-26'], Contrapared: ['Off your own glass. It always comes back.', 'M92-38L24-58Q150-236 288 0'],
+  Serve: ['Every point starts with it.', 'M70-42Q150-92 250 0Q290-52 336-34'], 'Kick Smash': ['The smash with the big, high bounce.', 'M110-130L240 0Q282-196 336-96'],
+  'Por Tres': ['The smash that flies right out of the court.', 'M104-140L232 0Q276-170 350-180'], Volley: ['Taken early, up at the net.', 'M96-92L286 0Q310-36 336-28'],
+  Bajada: ['Off the back glass, defence into attack.', 'M24-60L58-112L205-48L292 0Q312-26 336-20'], 'Drop Shot': ['The soft touch that wins the point.', 'M56-56Q150-140 222 0Q240-36 258-4'],
+  Smash: ['The shot that ends the point.', 'M96-150L262 0L336-92'], Vibora: ['Fast, sharp and always a threat.', 'M56-120Q190-122 288 0L336-44'],
+  Chiquita: ['The clever one that moves you up the court.', 'M24-26Q160-124 300-6'], Bandeja: ['Calm, controlled and hard to beat.', 'M64-92Q216-136 300 0Q318-22 338-14'],
+  'Flat Shot': ['Hit hard, straight and true.', 'M26-82L310 0L344-16'], Lob: ['Keeps the point alive. Everyone looks up.', 'M30-30Q180-300 296 0Q316-34 336-26'],
 };
-function padelName(w){
-  const r = w.tm ? w.won / w.tm : 0, m = w.tm ? (w.gf - w.ga) / w.tm : 0, p = w.pod[0];
-  const first = [[w.wins, 'Champion', w.wins > 1 ? `You won ${w.wins} DPC tournaments.` : 'You won a DPC tournament.'], [w.tm >= 4 && r >= .75, 'Ice Cold', `${w.won} of ${w.tm} tournament matches won.`], [p, 'Silver', '2nd in a DPC tournament.'], [w.best?.rank === 1, 'Golden', w.best && `1st of ${w.best.of} in an americano.`], [w.gain >= .25, 'Rising', `Rating up ${w.gain.toFixed(2)} this year.`],
-    [w.total >= 12, 'Tireless', `${w.total} matches in one year.`], [w.close.length, 'Fearless', `${pl(w.close.length, 'match')} decided by one game.`], [w.best && w.best.rank <= 3, 'Smooth', w.best && `${ord(w.best.rank)} of ${w.best.of} in an americano.`],
-    [w.tm >= 2 && r >= .5, 'Sharp', `${w.won} of ${w.tm} tournament matches won.`], [w.total <= 2 && w.best && w.best.rank <= w.best.of / 2, 'Quick Start', w.best && `${ord(w.best.rank)} of ${w.best.of}, and only just started.`], [w.total === 2, 'Warm Up', '2 matches in. Just getting loose.'], [w.total === 1, 'First Ball', 'Your first DPC match is done.'], [w.total >= 5, 'Loyal', `${w.total} matches in one year.`], [1, 'Steady', `Rated ${w.rating.toFixed(2)} at ${w.venue}.`]].find(x => x[0]);
-  const shot = [[w.total <= 2, 'Serve', `You have just started: ${pl(w.total, 'match')}.`], [w.tm >= 2 && m >= 2, 'Remate', 'When you win, you win big.'], [w.back >= .05, 'Bajada', `Your rating dipped, then rose ${w.back.toFixed(2)}.`],
-    [w.tm >= 2 && r >= .6, 'Volley', `You finish: ${pct(r)} of tournament matches won.`], [w.tm >= 2 && Math.abs(m) <= 1, 'Chiquita', 'Your matches are always close.'], [w.am > w.tm, 'Globo', `You keep it going: ${pl(w.am, 'americano')}.`],
-    [w.tm, 'Contrapared', `You kept coming back: ${pl(w.tm, 'tournament match')}.`], [1, 'Globo', `You keep it going: ${pl(w.total, 'match')}.`]].find(x => x[0]);
-  return { first: first[1], shot: shot[1], why: [first[2], shot[2]] };
+function padelShot(w){
+  const r = w.tm ? w.won / w.tm : 0, m = w.tm ? (w.gf - w.ga) / w.tm : 0, off = w.tm ? w.ga / w.tm : 9;
+  const [, shot, why] = [[w.total <= 2, 'Serve', `You’re off the mark: ${pl(w.total, 'match')}.`], [w.wins, 'Por Tres', w.wins > 1 ? `You won ${w.wins} DPC tournaments.` : 'You won a DPC tournament.'], [w.tm >= 2 && m >= 2, 'Kick Smash', 'When you win, you win big.'], [w.tm >= 2 && r >= .6, 'Smash', `You won ${pct(r)} of your tournament matches.`],
+    [w.top3 >= 2 && w.top3 / w.am >= .4, 'Vibora', `Top 3 in an americano ${w.top3} times.`], [w.close.length >= 2, 'Drop Shot', `Calm hands: ${w.close.length} matches finished one game apart.`], [w.gain >= .1, 'Chiquita', `Your rating went up by ${w.gain.toFixed(2)}.`], [w.back >= .1, 'Bajada', `Your rating climbed back up by ${w.back.toFixed(2)}.`],
+    [w.tm >= 2 && off <= 4.5, 'Bandeja', 'You make your opponents work for every game.'], [w.mates.length >= 2, 'Bandeja', `${w.mates.length} tournament partners, and you play well with them all.`],
+    [w.total >= 8, 'Volley', `You played ${(w.total / w.avgM).toFixed(1)}x as many matches as the average DPC player.`], [w.tm, 'Flat Shot', `You go all in: ${pl(w.tm, 'tournament match')}.`], [1, 'Lob', `You always want one more: ${pl(w.am, 'americano')}.`]].find(x => x[0]);
+  return { shot, why };
 }
 // ── ideal partner: a real DPC player from the same home court, never named ──
 // Close in rating, and strong where you are not. Only ranges are shown, so nobody can look them up.
@@ -310,23 +311,23 @@ const ahead = (k, key, who = 'DPC players') => key === strongest() && W.ahead[ke
 const sCover = () => [LOW, r(0, h1(`${esc(W.name)}, your 2026 on court.`, 56)) + r(2, p('Tap to start.')), 'top'];
 const options = t => [[t, t + 2 + Math.round(t * .4), t * 2 + 4], [Math.max(1, Math.round(t * .55)), t, Math.round(t * 1.5) + 2], [Math.round(t * .3), Math.round(t * .65), t]][t < 5 ? t % 2 && t > 2 ? 1 : 0 : t % 3];
 const sGuess = () => guess === null ? [spot(.1, .435, .235, { racket: 1, tilt: .6 }), r(0, h1('How many matches did you play this year?', 34)) + r(1, p('Take a guess.')) + `<div class="end opts">${options(W.total).map((v, i) => r(2 + i, `<button data-g="${v}">${v}</button>`)).join('')}</div>`, 'top']
-  : [TOP, `<div class="mid">${r(0, `<b class="huge" data-n="${W.total}">${W.total}</b>`)}</div>` + `<div class="end">${r(1, h1(W.total === 1 ? 'match.' : 'matches.', 36))}${r(2, p((guess === W.total ? 'Spot on. ' : guess ? `You said ${guess}. ` : '') + (W.cards.some(c => c.k === 'regular') ? 'Your elbow remembers every one.' : W.ahead.played >= 50 ? '' : 'Everyone starts somewhere.')))}${ahead(5, 'played')}</div>`, ''];
-const sTour = () => [HIGH, `<div class="end">${r(0, p('In DPC tournaments'), 'lead')}${r(1, h1(W.won ? `You won ${W.won} of your ${pl(W.tm, 'match')}.` : `You played ${pl(W.tm, 'match')}.`, 40))}<div class="dots" style="--k:${W.tm > 16 ? 14 : 24}">${Array.from({ length: Math.min(W.tm, 40) }, (_, i) => `<i class="${i < W.won ? 'on' : ''}" style="--i:${i}"></i>`).join('')}</div>${r(4, p(!W.won ? 'The first win is on its way.' : W.won === W.tm ? 'Not one got away.' : W.tm - W.won === 1 ? 'One got away. We don’t talk about it.' : `${W.tm - W.won} got away. We don’t talk about them.`))}${ahead(7, 'won', 'tournament players')}</div>`, ''];
-const sPodium = () => { const w = W.wins; return [NET, `<div class="onball">${r(1, `<b class="huge">${w || 2}</b>`)}</div><div class="end">${r(0, h1(w ? 'Champion.' : 'So close.', 54))}${r(1, p(w ? w === 1 ? 'You won a DPC tournament.' : `You won ${w} DPC tournaments.` : 'You finished 2nd in a DPC tournament.'))}${ahead(3, 'final')}</div>`, '']; };
+  : [TOP, `<div class="mid">${r(0, `<b class="huge" data-n="${W.total}">${W.total}</b>`)}</div>` + `<div class="end">${r(1, h1(W.total === 1 ? 'match.' : 'matches.', 36))}${r(2, p((guess === W.total ? 'Spot on. ' : guess ? `You said ${guess}. ` : '') + (W.cards.some(c => c.k === 'regular') ? 'That’s a lot of great padel.' : W.ahead.played >= 50 ? '' : 'A great start.')))}${ahead(5, 'played')}</div>`, ''];
+const sTour = () => [HIGH, `<div class="end">${r(0, p('In DPC tournaments'), 'lead')}${r(1, h1(W.won ? `You won ${W.won} of your ${pl(W.tm, 'match')}.` : `You played ${pl(W.tm, 'match')}.`, 40))}<div class="dots" style="--k:${W.tm > 16 ? 14 : 24}">${Array.from({ length: Math.min(W.tm, 40) }, (_, i) => `<i class="${i < W.won ? 'on' : ''}" style="--i:${i}"></i>`).join('')}</div>${r(4, p(!W.won ? 'The first win is on its way.' : W.won === W.tm ? 'A perfect record.' : 'Well played.'))}${ahead(7, 'won', 'tournament players')}</div>`, ''];
+const sPodium = () => { const w = W.wins; return [NET, `<div class="onball">${r(1, `<b class="huge">${w || 2}</b>`)}</div><div class="end">${r(0, h1(w ? 'Champion.' : 'Finalist.', 54))}${r(1, p(w ? w === 1 ? 'You won a DPC tournament.' : `You won ${w} DPC tournaments.` : 'You finished 2nd in a DPC tournament.'))}${ahead(3, 'final')}</div>`, '']; };
 // No final? Then your best americano gets the moment instead.
-const sBest = () => { const b = W.best; return [NET, `<div class="onball">${r(1, `<b class="huge">${b.rank}</b>`)}</div><div class="end">${r(0, p('Your best day'), 'lead')}${r(1, h1(`${ord(b.rank)} of ${b.of} players.`, 46))}${r(2, p(`Americano, ${short(b.date)}.`))}${r(3, p(b.rank <= 3 ? 'Podium. Tell everyone, twice.' : 'Next year, the podium.'))}${ahead(5, 'day', 'players that day')}</div>`, '']; };
+const sBest = () => { const b = W.best; return [NET, `<div class="onball">${r(1, `<b class="huge">${b.rank}</b>`)}</div><div class="end">${r(0, p('Your best day'), 'lead')}${r(1, h1(`${ord(b.rank)} of ${b.of} players.`, 46))}${r(2, p(`Americano, ${short(b.date)}.`))}${r(3, p(b.rank <= 3 ? 'You made the podium.' : 'Your best finish of the year.'))}${ahead(5, 'day', 'players that day')}</div>`, '']; };
 const months = () => { const o = {}, c0 = W.curve.p[0]; W.curve.p.forEach(q => o[q.m] = q.r); return Object.entries(o).map(([m, r]) => ({ m: +m, r })).sort((a, b) => a.m - b.m).flatMap((q, i) => !i && Math.abs(q.r - c0.r) > .005 ? [{ m: q.m, r: c0.r }, q] : [q]); };
 function sRating(){
   const m = months(), v = m.map(q => q.r), lo = Math.min(...v), hi = Math.max(.12, Math.max(...v) - lo), P = m.map((q, i) => [m.length < 2 ? 156 : 10 + i * 292 / (m.length - 1), 130 - (m.length < 2 ? .5 : (q.r - lo) / hi) * 100]);
   const c = `M${P[0]}` + P.slice(1).map((q, i) => { const x = (P[i][0] + q[0]) / 2; return `C${x} ${P[i][1]} ${x} ${q[1]} ${q}`; }).join(''), z = P.at(-1);
   return [spot(.06, -.13, .44), r(0, p('Your rating'), 'lead') + r(1, `<b class="huge" style="--z:104">${W.rating.toFixed(2)}</b>`) + `<svg class="line" viewBox="0 0 312 160"><defs>${HEAT}</defs>${P.length > 1 ? `<path d="${c}" pathLength="1" stroke="url(#heat)"/><circle cx="${P[0][0]}" cy="${P[0][1]}" r="5"/>` : ''}<circle class="tip" cx="${z[0]}" cy="${z[1]}" r="8"/></svg>`
-    + (m.length > 1 ? `<div class="ends"><span>${fix(v[0])}<small>${MONTHS[m[0].m]}</small></span><span>${fix(v.at(-1))}<small>${MONTHS[m.at(-1).m]}</small></span></div>` : '') + r(4, p(m.length < 2 ? 'Your first DPC rating. Remember this number.' : W.gain < -.02 ? 'The rating dipped. The year didn’t.' : W.curve.jumps.length ? `Best ${W.curve.jumps.length > 1 ? 'months' : 'month'}: ${W.curve.jumps.map(x => x[0].toUpperCase() + x.slice(1)).join(' and ')}.` : 'Slow and steady. It still counts.')) + ahead(8, 'rating'), 'top']; }
+    + (m.length > 1 ? `<div class="ends"><span>${fix(v[0])}<small>${MONTHS[m[0].m]}</small></span><span>${fix(v.at(-1))}<small>${MONTHS[m.at(-1).m]}</small></span></div>` : '') + r(4, p(m.length < 2 ? 'Your first DPC rating. Remember this number.' : W.gain < -.02 ? 'Every match makes you better.' : W.curve.jumps.length ? `Best ${W.curve.jumps.length > 1 ? 'months' : 'month'}: ${W.curve.jumps.map(x => x[0].toUpperCase() + x.slice(1)).join(' and ')}.` : 'Slow and steady. It still counts.')) + ahead(8, 'rating'), 'top']; }
 const sCard = (c, i) => [[spot(-.4, .74, .36), spot(.4, .26, .4), spot(0, .47, .6)][i], r(0, p(`${esc(W.name)}’s card ${W.cards.length > 1 ? `${i + 1} of ${W.cards.length}` : ''}`)) + `<div class="card c${i}"><div class="face">${icon(c.k)}</div><h2>${c.name}</h2><b>${c.say[0]}</b><span>${c.say[1]}</span></div>` + r(4, p(c.say[2])), 'mids'];
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const DAYSAY = ['Brunch had to wait.', 'You skipped the Monday blues.', 'Tuesday. A true believer.', 'Midweek was match day.', 'You started the weekend early.', 'Friday plans? Court plans.', 'Sleeping in was never an option.'];
 const sDay = () => { const q = W.when; return [spot(.26, .13, .36), r(0, h1(`You lived on court on ${DAYS[q.day]}s.`, 42)) + r(1, p(`${pct(q.share)} of your days on court. ${DAYSAY[q.day]}`)) + r(2, `<div class="week">${[1, 2, 3, 4, 5, 6, 0].map(i => `<i style="--h:${q.n[i] / Math.max(...q.n)}" class="${i === q.day ? 'on' : ''}"><u></u>${DAYS[i][0]}</i>`).join('')}</div>`) + `<div class="end">${r(3, `Your level<b>${q.court}</b>${q.at <= W.total ? pl(q.at, 'match') : ''}`, 'plate')}</div>`, 'top']; };
 const sLeague = () => [spot(0, .565, .4, { green: 1 }), `<div class="lg-top"><img src="../img/crest.jpg" alt=""><span>Delhi Padel League<small>Season one, 2026</small></span></div><div class="mid">${r(1, `<img class="team" src="../league/crests/${W.dpl.crest}.png" alt="">`)}</div><div class="end">${r(2, h1(`${esc(W.dpl.team)} for life.`, W.dpl.team.length > 16 ? 34 : 42))}${r(3, p(`${W.dpl.w ? `Won ${W.dpl.w} of ${pl(W.dpl.mp, 'match')}` : pl(W.dpl.mp, 'match')}. ${esc(W.dpl.finish).replace(' · ', '. ')}.`))}${r(4, p('See you in season two.'))}</div>`, 'dpl'];
-function sName(){ const [def, path] = SHOTS[W.shot.shot]; return [spot(.14, -.02, .42), r(0, p('If you were a padel shot, you’d be the')) + r(2, h1(`${W.shot.first} ${W.shot.shot}.`, 52)) + `<svg class="line shot" viewBox="0 -190 360 200"><defs>${HEAT}</defs><path class="g" d="M8 0H352M180 0V-34"/><path d="${path}" pathLength="1" stroke="url(#heat)"/><circle class="fly" r="9" style="offset-path:path('${path}')"/></svg>` + r(4, p(def)) + r(5, p(`${W.shot.why[0]}<br>${W.shot.why[1]}`), 'dim'), 'top']; }
+function sName(){ const [def, path] = SHOTS[W.shot.shot]; return [spot(.14, -.02, .42), r(0, p('If you were a padel shot, you’d be the')) + r(2, h1(`${W.shot.shot}.`, 58)) + `<svg class="line shot" viewBox="0 -190 360 200"><defs>${HEAT}</defs><path class="g" d="M8 0H352M180 0V-34"/><path d="${path}" pathLength="1" stroke="url(#heat)"/><circle class="fly" r="9" style="offset-path:path('${path}')"/></svg>` + r(4, p(def)) + r(5, p(W.shot.why), 'dim'), 'top']; }
 // last screen is one SVG, so the saved picture is exactly what they see
 const T = (s, x, y, z, f, o = '') => `<text x="${x}" y="${y}" font-size="${z}" fill="${f}" ${o}>${s}</text>`;
 const line = () => `${pl(W.total, 'match')}. ${W.won ? `${pct(W.won / W.tm)} won. ` : W.best ? `Best finish ${ord(W.best.rank)}. ` : ''}${W.wins ? `${W.wins} ${W.wins === 1 ? 'trophy' : 'trophies'}.` : `Rated ${W.rating.toFixed(2)}.`}`;
@@ -335,9 +336,9 @@ function poster(){
   return `<defs>${HEAT}${[0, 1, 2].map(i => `<linearGradient id="k${i}" x1="${[0, 1, .3][i]}" y1="0" x2="${[1, 0, .7][i]}" y2="1">${[['#ff7655', '#ff9d9a', '#b0a1ff'], ['#b0a1ff', '#8cc4ef', '#6bdedb'], ['#e3f554', '#f3b352', '#ff7655']][i].map((q, j) => `<stop offset="${j / 2}" stop-color="${q}"/>`).join('')}</linearGradient>`).join('')}</defs>`
     + T(esc(W.name) + ',', 24, 92, 34, WHT, 'data-max="312"') + T('your 2026 on court.', 24, 124, 27, WHT, 'data-max="312"')
     + c.map((q, i) => { const [a, b] = q.name.startsWith('The ') ? ['The', q.name.slice(4)] : [q.name.split(' ')[0], q.name.split(' ')[1]]; return `<g transform="translate(${x0 + i * (w + g)} 152)"><rect width="${w}" height="122" rx="16" fill="url(#k${i})"/><svg x="25" y="13" width="48" height="48" viewBox="0 0 100 100"><g fill="none" stroke="${INK}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">${ICON[q.k].replaceAll('class="f"', `fill="${INK}"`)}</g></svg>${T(a, 49, 87, 13, INK, 'text-anchor="middle" data-max="84"')}${T(b, 49, 104, 13, INK, 'text-anchor="middle" data-max="84"')}</g>`; }).join('')
-    + T(W.shot.first, 24, 334, 52, BALL, 'data-max="312"') + T(W.shot.shot, 24, 384, 52, BALL, 'data-max="312"') + T(line(), 24, 416, 16, WHT, 'class="s" data-max="312"');
+    + T('You’re the', 24, 334, 52, BALL, 'data-max="312"') + T(W.shot.shot + '.', 24, 384, 52, BALL, 'data-max="312"') + T(line(), 24, 416, 16, WHT, 'class="s" data-max="312"');
 }
-const sShare = () => [END, `<svg class="post" viewBox="0 0 360 640"><g class="fadein">${poster()}</g></svg>`, 'last', `<div class="btns"><p>Send this to your doubles partner and see who got the better title.${LINK && !peek?.shared ? ' <button data-copy="1" class="tx">Copy link</button>' : ''}</p><div><button ${peek?.shared ? 'data-mine' : 'data-share'}="1">${peek?.shared ? 'See your year' : `${UP}Share my year`}</button><button data-again="1" class="gh">Again</button></div></div>`];
+const sShare = () => [END, `<svg class="post" viewBox="0 0 360 640"><g class="fadein">${poster()}</g></svg>`, 'last', `<div class="btns"><p>Send this to your doubles partner and see which cards they got.${LINK && !peek?.shared ? ' <button data-copy="1" class="tx">Copy link</button>' : ''}</p><div><button ${peek?.shared ? 'data-mine' : 'data-share'}="1">${peek?.shared ? 'See your year' : `${UP}Share my year`}</button><button data-again="1" class="gh">Again</button></div></div>`];
 
 const UP = '<svg class="up" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/></svg>';
 

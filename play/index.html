@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><script src="../demo.js?v=8"></script>
+<head><script src="../demo.js?v=9"></script>
 <script src="../errors.js?v=1"></script>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
@@ -128,7 +128,7 @@ select.inp{-webkit-appearance:none;appearance:none;padding-right:30px;background
 </svg>
 <div class="wrap">
   <div class="top"><a class="brand" href="../app/" aria-label="PadelCollective home"><svg><use href="#dpc-logo"/></svg></a><a class="back" href="../app/">Dashboard →</a></div>
-  <script>if (APP) { const b = document.querySelector(".back"); b.href = "../app/"; b.textContent = "Close"; document.querySelector(".brand").href = "../app/"; }</script>
+  <script>if (APP) { const b = document.querySelector(".back"); b.href = "../app/"; b.textContent = "Close"; b.onclick = e => { if (document.referrer.startsWith(location.origin) && history.length > 1) { e.preventDefault(); history.back(); } }; document.querySelector(".brand").href = "../app/"; }</script>
   <div id="app"><div class="sk" style="height:32px;width:200px;margin-bottom:18px"></div><div class="card sk" style="height:300px"></div></div>
 </div>
 <script>
@@ -215,7 +215,8 @@ function readRounds(){
   return r;
 }
 
-// ── home: add a game + your games ──
+// ── home: add a game + your games (in the app, your games live in Games and notifications) ──
+const MINE = APP ? "../app/" + "#games/mine" : "./";
 let MODE = new URLSearchParams(location.search).has("plan") ? "plan" : "played", PICK = {}, LVL = false;
 const homeNames = () => ({ 1: "You", 2: first(PICK[2]?.name) || "Player 2", 3: first(PICK[3]?.name) || "Player 3", 4: first(PICK[4]?.name) || "Player 4" });
 function home(){
@@ -243,7 +244,7 @@ function home(){
         <div id="fMsg"></div>
         <button class="cta" id="fGo"></button>
       </div>
-      <div class="card"><span class="lbl">Your games</span><div id="mine" class="glist"><div class="sk" style="height:38px;margin:8px 0"></div><div class="sk" style="height:38px"></div></div></div>
+      ${APP ? "" : `<div class="card"><span class="lbl">Your games</span><div id="mine" class="glist"><div class="sk" style="height:38px;margin:8px 0"></div><div class="sk" style="height:38px"></div></div></div>`}
     </div>`;
   [2,3,4].forEach(seatField);
   LVL = false; // a level must be picked (Any level counts)
@@ -266,7 +267,7 @@ function home(){
   setMode(MODE);
   renderRounds($("fRounds"), homeNames());
   $("fGo").onclick = create;
-  rpc("pg_mine", { k: KEY }).then(renderMine).catch(e => $("mine").innerHTML = `<div class="empty">${esc(e.message)}</div>`);
+  if (!APP) rpc("pg_mine", { k: KEY }).then(renderMine).catch(e => $("mine").innerHTML = `<div class="empty">${esc(e.message)}</div>`);
 }
 // A player: search DPC players by name; anyone else is new → name, phone optional.
 function seatField(s){
@@ -344,13 +345,13 @@ async function create(){
     const code = await rpc("pg_create", { k: KEY, g });
     if (MODE === "plan" && $("fAll").checked) await rpc("pg_list", { c: code, show: true, k: KEY }).catch(() => alert("Your game is made, but we couldn't show it to everyone. Share the link with friends instead."));
     await Motion.done(btn, "Saved");
-    location.href = `?g=${code}&new=1`;
+    const to = `?g=${code}&new=1`; APP ? location.replace(to) : location.href = to;
   } catch (e) { msg("fMsg", false, e.message); Motion.reset(btn, label); }
 }
 // who still has to answer, and how many confirmed
 const waitingOnYou = g => !!g.you && g.you !== g.scored_by_seat && ["pending","confirmed","disputed"].includes(g.status) && !g.seats.find(s => s.seat === g.you)?.answer;
 const yesCount = g => { const others = g.seats.filter(s => s.seat !== g.scored_by_seat && s.has_phone); return `${others.filter(s => s.answer === "yes").length} of ${others.length} confirmed`; };
-const STATUS = { open: "Planned", pending: "Waiting", confirmed: "Counted", disputed: "Disputed" };
+const STATUS = { open: "Planned", pending: "Waiting", confirmed: APP ? "Confirmed" : "Counted", disputed: APP ? "In review" : "Disputed" };
 // Who can do what: the player who made it deletes it until it counts; a player who joined leaves while it's planned.
 const canDelete = g => g.you === 1 && g.status !== "confirmed";
 const canLeave = g => !!g.you && g.you !== 1 && g.status === "open";
@@ -439,12 +440,12 @@ async function game(code){
         ${act}${share}
         ${g.seats.some(s => !s.member) ? `<div class="card" style="background:var(--accent-light);border-color:transparent"><b>Not on DPC yet?</b><div class="hint">Join to track your rating and games. Optional — the game counts either way.</div><a class="cta ghost" href="../app/#login">Join DPC</a></div>` : ""}
         ${canDelete(g) ? `<button class="cta danger" id="gDrop" style="margin:0 0 14px">Delete game</button>` : canLeave(g) ? `<button class="cta danger" id="gDrop" style="margin:0 0 14px">Leave this game</button>` : ""}
-        ${KEY ? `<a class="back" href="./">← Your games</a>` : ""}
+        ${KEY && !APP ? `<a class="back" href="${MINE}">← Your games</a>` : ""}
       </div>
     </div>`;
 
   if ($("gRounds")) { RR = newRR(); renderRounds($("gRounds"), names); }
-  if ($("gDrop")) $("gDrop").onclick = () => dropGame(g, $("gDrop"), () => KEY ? location.href = "./" : game(code));
+  if ($("gDrop")) $("gDrop").onclick = () => dropGame(g, $("gDrop"), () => KEY ? APP ? location.replace(MINE) : location.href = MINE : game(code));
   const typed = () => { if (!$("gPhone")) return null; const p = $("gPhone").value.replace(/\D/g, ""); if (p.length < 10) throw new Error("Enter your 10-digit number."); return p; };
   const remember = p => { if (p) { PHONE = p; sessionStorage.setItem("dpcPlayPhone", p); } };
   const run = async (btn, fn, said = "Saved") => { const label = btn.textContent; Motion.busy(btn, "Saving…");
