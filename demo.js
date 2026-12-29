@@ -1,10 +1,16 @@
 // Test site only: sample data. Opens with ?demo, lasts for this tab. Everyone here is made up and nothing is sent or saved.
 // ?demo&me asks for a phone number, then shows that player's own profile, matches and the real leaderboard, with the sample games on top. Kept in this tab only.
+// ?demo#w=<their Wrap share code> opens the same view without asking. The code is only in the link; that record has no other players' names.
 // Logged in for real, only two gaps are filled: no open games and no DPC games. Those say "sample" and joining them stays on the phone.
 (() => {
   const L = localStorage, SS = sessionStorage, q = new URLSearchParams(location.search);
   if (q.has('demo')) { SS.setItem('dpcDemo', '1'); SS.removeItem('dpcDemoG'); SS.removeItem('dpcDemoRsvp'); SS.removeItem('dpcBoards'); SS.removeItem('dpcDemoMe'); q.has('me') ? SS.setItem('dpcDemoAsk', '1') : SS.removeItem('dpcDemoAsk'); q.delete('demo'); q.delete('me'); history.replaceState(null, '', location.pathname + (String(q) ? '?' + q : '') + location.hash); }
+  const W = (location.hash.match(/^#w=([0-9a-f]{32})$/) || [])[1];
+  if (W) { SS.setItem('dpcDemo', '1'); SS.setItem('dpcDemoAsk', W); ['dpcDemoG', 'dpcDemoRsvp', 'dpcBoards', 'dpcDemoMe'].forEach(k => SS.removeItem(k)); history.replaceState(null, '', location.pathname); }
   let OWN = null; try { OWN = JSON.parse(SS.getItem('dpcDemoMe')); } catch (e) {}
+  // from a private link: no names, points or match numbers, so the app gets only what is known (the Wrap reads the record as it is)
+  if (OWN?.link && !/\/wrapped\//.test(location.pathname)) OWN.matches = OWN.matches.map(m => { const [a, b] = String(m.score || '').split('-').map(Number), tm = m.matchType === 'Tournament';
+    return { ...m, partner: '', opponents: [], score: tm ? m.score : '', result: tm && a !== b ? (a > b ? 'W' : 'L') : '', matchId: (/first/i.test(m.venue) ? 'FS' : 'BP') + { Americano: 'AM', Tournament: 'TM' }[m.matchType] }; }).filter(m => !/undefined/.test(m.matchId));
   const demo = !!SS.getItem('dpcDemo'), who = () => { try { return JSON.parse(L.getItem('dpcPlayerSession')).name; } catch (e) {} }, ME = demo ? OWN?.player.name || 'Aarav Sood' : who() || 'You', on = () => SS.getItem('dpcDemo');
   const leave = () => ['dpcDemo', 'dpcDemoMe', 'dpcDemoAsk', 'dpcDemoG', 'dpcBoards', 'dpcDemoSeen', 'dpcDemoRsvp'].forEach(k => SS.removeItem(k));
   // the saved login on this phone is hidden while sample data shows, never changed
@@ -128,10 +134,16 @@
     return no('Sample data: nothing is sent.');
   };
   if (!demo) return;
-  if (SS.getItem('dpcDemoAsk') && !OWN) addEventListener('DOMContentLoaded', () => {
+  if (SS.getItem('dpcDemoAsk') && !OWN) addEventListener('DOMContentLoaded', async () => {
+    const code = SS.getItem('dpcDemoAsk');
     document.body.insertAdjacentHTML('beforeend', `<form class="ask"><style>.ask{position:fixed;inset:0;z-index:99;background:#0b0b0d;color:#fff;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:28px max(28px,calc(50vw - 180px));font:500 16px/1.4 system-ui,-apple-system,sans-serif}.ask h1{font:700 30px/1.15 system-ui,-apple-system,sans-serif;margin:0 0 6px}.ask input,.ask button{width:100%;box-sizing:border-box;min-height:54px;border:0;border-radius:16px;padding:0 18px;font:600 18px system-ui,-apple-system,sans-serif}.ask input{background:#1d1d21;color:#fff}.ask button{background:#3b66f0;color:#fff;text-align:center}.ask p{margin:0;min-height:22px;color:#ffb4a2}</style>
       <h1>DPC app preview</h1><label for="askp">Your phone number</label><input id="askp" type="tel" inputmode="tel" autocomplete="tel" placeholder="98xxxxxxxx"><button>Open</button><p role="alert"></p></form>`);
     const f = document.querySelector('.ask'), [i, b, m] = [f.querySelector('input'), f.querySelector('button'), f.querySelector('p')];
+    if (code.length === 32) { // private link: open it, and only ask for the number if that fails
+      const rest = [...f.children].slice(2); rest.forEach(x => x.hidden = x !== m); f.querySelector('h1').textContent = 'Opening';
+      try { const a = await (await real(SBU + '/rest/v1/rpc/wrapped_shared', { method: 'POST', headers: { apikey: SBK, Authorization: 'Bearer ' + SBK, 'Content-Type': 'application/json' }, body: JSON.stringify({ t: code }) })).json();
+        if (a?.player) { a.player.rating = (await people())[a.player.name] ?? null; SS.setItem('dpcDemoMe', JSON.stringify({ link: 1, player: a.player, matches: a.matches })); return location.reload(); } } catch (x) {}
+      f.querySelector('h1').textContent = 'DPC app preview'; rest.forEach(x => x.hidden = false); }
     f.onsubmit = async e => { e.preventDefault(); const phone = i.value.replace(/\D/g, '').slice(-10); if (phone.length < 10) return m.textContent = 'Enter your 10-digit number.';
       b.disabled = true; b.textContent = 'Opening'; m.textContent = '';
       try { const a = await (await real('https://script.google.com/macros/s/AKfycbxBKSqH8hrrf_8K55R1jOZm8g7tY4phD0pL_dSLgV3_0eSaI05kMGGAur5EhWDLCSyN/exec', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ action: 'wrapped', phone }) })).json();
