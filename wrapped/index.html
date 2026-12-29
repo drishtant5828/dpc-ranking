@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><script src="../demo.js?v=9"></script>
+<head><script src="../demo.js?v=10"></script>
 <script src="../errors.js?v=1"></script>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
@@ -49,7 +49,7 @@ button{font:800 calc(17*var(--u))/1 Archivo,sans-serif;font-stretch:112%;color:#
 .facts{display:grid;grid-template-columns:1fr 1fr;gap:calc(14*var(--u)) calc(16*var(--u));font-size:calc(14*var(--u));margin:calc(6*var(--u)) 0}.facts b{font-size:calc(17*var(--u));line-height:1.25}
 .dpl .pg{padding-top:calc(max(14*var(--u),env(safe-area-inset-top)) + 58*var(--u))}.lg-top{display:flex;align-items:center;gap:calc(12*var(--u));font-weight:800;font-stretch:112%;font-size:calc(18*var(--u));line-height:1.2}.lg-top img{width:calc(54*var(--u));height:calc(54*var(--u));border-radius:50%}.lg-top small{display:block;font-weight:650;font-stretch:100%;font-size:calc(14*var(--u));color:#cfe0c8}.team{width:calc(200*var(--u));height:calc(200*var(--u));object-fit:contain;border-radius:50%;background:#fff;box-shadow:0 0 0 calc(5*var(--u)) rgba(251,238,212,.18),0 0 calc(70*var(--u)) rgba(120,220,150,.5)}
 .last .pg{padding:0;align-items:center}.last .logo{opacity:1}.post{position:absolute;top:calc(max(14*var(--u),env(safe-area-inset-top)));width:calc(360*var(--u));height:calc(640*var(--u));overflow:visible}.post text{font-family:Archivo,Arial,sans-serif;font-weight:900;font-stretch:125%;letter-spacing:-.03em}.post text.s{font-weight:650;font-stretch:100%;letter-spacing:-.005em}.fadein{animation:in 1s .3s both}
-.btns{position:absolute;left:calc(24*var(--u));right:calc(24*var(--u));bottom:calc(max(12*var(--u),env(safe-area-inset-bottom)));display:grid;gap:calc(8*var(--u));justify-items:center;animation:in .9s 1s both}.btns p{background:#0c2019;border-radius:calc(16*var(--u));padding:calc(9*var(--u)) calc(14*var(--u));font-size:calc(14.5*var(--u));line-height:1.3;text-align:center}.btns div{display:flex;gap:calc(8*var(--u));width:100%}.btns div button:first-child{flex:1}.btns .tx{color:#fbeed4;background:#0c2019;padding:calc(9*var(--u)) calc(16*var(--u))}
+.btns{position:absolute;left:calc(24*var(--u));right:calc(24*var(--u));bottom:calc(max(12*var(--u),env(safe-area-inset-bottom)));display:grid;grid-template-columns:minmax(0,1fr);gap:calc(8*var(--u));justify-items:center;animation:in .9s 1s both}.btns p{background:#0c2019;border-radius:calc(16*var(--u));padding:calc(9*var(--u)) calc(14*var(--u));font-size:calc(14.5*var(--u));line-height:1.3;text-align:center}.btns div{display:flex;gap:calc(8*var(--u));width:100%}.btns div button{padding-left:calc(16*var(--u));padding-right:calc(16*var(--u))}.btns div button:first-child{flex:1}.btns .tx{color:#fbeed4;background:#0c2019;padding:calc(9*var(--u)) calc(16*var(--u))}
 .log{display:grid;gap:calc(11*var(--u));font-size:calc(15*var(--u));margin-top:calc(6*var(--u));cursor:default;background:rgba(8,32,26,.86);border:1px solid rgba(251,238,212,.16);border-radius:calc(24*var(--u));padding:calc(18*var(--u))}.log label{display:grid;gap:calc(5*var(--u))}.log input{font:650 max(16px,calc(17*var(--u))) Archivo,sans-serif;color:#fbeed4;background:#17382f;border:1.5px solid rgba(251,238,212,.3);border-radius:calc(13*var(--u));padding:calc(12*var(--u)) calc(14*var(--u));width:100%;-webkit-user-select:text;user-select:text}.log input:focus{outline:3px solid #ff9a78;outline-offset:1px}.log ::placeholder{color:#9db5a6}.log p{min-height:calc(18*var(--u));line-height:1.3}.log button{background:#ff9a78}.log button:disabled{opacity:.6}.log a{color:#fbeed4;justify-self:start;padding:calc(4*var(--u)) 0}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}}
 
@@ -101,47 +101,64 @@ function wrap(player, matches, boards, dpl){
   let B = BOARDS[v], row = null;
   for (const b of [B, ...Object.values(BOARDS)]) if (b && !row) { row = (boards[b[0]]?.[b[2]] || []).find(r => names.includes(low(r.Name))); if (row) B = b; }
   const mine = league(dpl, [row?.Name, player.name, session().name]);
-  if (!row) return only(player, mine);
+  if (!row) return only(player, mine, boards, dpl);
   const me = low(row.Name), T = boards[B[0]], find = k => (T[k] || []).find(r => low(r['Player Name']) === me) || {};
-  const am = n(find(B[3]).MP), tr = find(B[4]), tm = n(tr.MP), won = n(tr.won), gf = n(tr['F Pts']), ga = n(tr['A pts']);
+  const am = n(find(B[3]).MP), tr = find(B[4]), L = mine || { mp: 0, w: 0, a: 0, b: 0, close: 0, mates: [], days: [] };
+  // League matches count as tournament matches, for this player and for everyone they are compared with.
+  const tm = n(tr.MP) + L.mp, won = n(tr.won) + L.w, gf = n(tr['F Pts']) + L.a, ga = n(tr['A pts']) + L.b;
   const total = am + tm;
-  if (!total) return only(player, mine);
-  // Everyone in the community once, by name, with the matches they played.
-  const all = {}; Object.values(BOARDS).forEach(b => (boards[b[0]]?.[b[2]] || []).forEach(r => { const k = low(r.Name); all[k] = Math.max(all[k] || 0, n(r['Matches played'])); }));
-  const counts = Object.values(all).filter(Boolean);
-  const same = (T[B[4]] || []).filter(r => n(r.MP) >= tm), rate = r => n(r.won) / n(r.MP);
+  if (!am && !tr.MP) return only(player, mine, boards, dpl);
+  const all = everyone(boards, dpl);
   // Rank as the leaderboard shows it: 2+ matches, by points.
   const q = T[B[2]].filter(r => n(r['Matches played']) >= 2), pts = r => Math.round(n(r.Score));
   const rank = n(row['Matches played']) >= 2 ? 1 + q.filter(r => pts(r) > pts(row)).length : null;
-  const best = matches.filter(m => m.matchType === 'Americano' && n(m.rank)).map(m => ({ rank: n(m.rank), of: (m.opponents || []).length + 1, date: m.date })).filter(x => x.rank <= x.of).sort((a, b) => a.rank - b.rank || b.of - a.of)[0];
+  // An americano has 6 or more players: fewer means some are saved under another court, so the total isn't known (of: 0).
+  const best = matches.filter(m => m.matchType === 'Americano' && n(m.rank)).map(m => { const of = (m.opponents || []).length + 1; return { rank: n(m.rank), of: of < 6 ? 0 : of, date: m.date }; }).filter(x => !x.of || x.rank <= x.of).sort((a, b) => a.rank - b.rank || b.of - a.of)[0];
   const w = { name: (player.name || row.Name).trim().split(/\s+/)[0], venue: B[1], am, tm, won, gf, ga, total, rank, best, rating: n(row.Rating),
-    players: counts.length, fewer: counts.filter(c => c < total).length, same: same.length, asOften: same.filter(r => rate(r) >= won / tm).length,
+    lgWin: mine?.finish === 'Champions',
     curve: curve(player.ratingHistory, n(row.Rating)), avg: n(row['Win rate']), dpl: mine };
-  const tt = (T[B[4]] || []).filter(r => n(r.MP)), mean = a => a.reduce((x, y) => x + y, 0) / (a.length || 1);
-  w.avgM = mean(counts); w.avgT = mean(tt.map(r => n(r.MP))); w.avgWin = tt.reduce((x, r) => x + n(r.won), 0) / (tt.reduce((x, r) => x + n(r.MP), 0) || 1);
   w.top3 = matches.filter(m => m.matchType === 'Americano' && n(m.rank) && n(m.rank) <= 3).length;
   const sets = matches.filter(m => m.matchType === 'Tournament').map(m => { const x = String(m.score || '').match(/^\s*(\d+)(?:\.0)?\s*-\s*(\d+)(?:\.0)?\s*$/); return x && { a: +x[1], b: +x[2], date: m.date }; }).filter(Boolean);
-  w.close = sets.filter(x => Math.abs(x.a - x.b) === 1);
+  w.close = sets.filter(x => Math.abs(x.a - x.b) === 1).length + L.close;
   const c = w.curve.p; w.gain = +(c.at(-1).r - c[0].r).toFixed(2);
   let hi = c[0].r, lo = null; w.back = 0; c.forEach(x => { if (lo !== null) w.back = Math.max(w.back, x.r - lo); if (x.r <= hi - .03) lo = lo === null ? x.r : Math.min(lo, x.r); hi = Math.max(hi, x.r); }); w.back = +w.back.toFixed(2);
   w.key = low(row.Name); w.pod = titles(low(row.Name), dpl); w.wins = w.pod.filter(p => p.first).length;
   w.mates = [...new Set(matches.filter(m => m.matchType === 'Tournament' && m.partner).map(m => low(m.partner)))];
+  // A League partner counts as new only if nobody with that first name is on the DPC list (the sheets write names differently).
+  const first = x => x.split(' ')[0]; w.mates.push(...L.mates.filter(x => !w.mates.some(y => first(y) === first(x))));
   const real = matches.filter(m => m.matchType !== 'Personal'); // the total leaves personal games out, so the day and court do too
-  const ats = real.map(m => m.at).filter(Boolean), t0 = Math.min(...ats); w.late = ats.length && t0 >= Date.UTC(2026, 8, 1) ? MONTHS[new Date(t0).getUTCMonth()] : '';
+  const ats = [...real.map(m => m.at).filter(Boolean), ...L.days], t0 = Math.min(...ats); w.late = ats.length && t0 >= Date.UTC(2026, 8, 1) ? MONTHS[new Date(t0).getUTCMonth()] : '';
   const days = [...new Set(ats)].map(t => new Date(t).getUTCDay()), dn = [0,1,2,3,4,5,6].map(d => days.filter(x => x === d).length), court = {}; real.forEach(m => { const k = BOARDS[low(m.venue).replace(/\s/g, '')]?.[1]; if (k) court[k] = (court[k] || 0) + 1; }); const fav = Object.entries(court).sort((a, b) => b[1] - a[1])[0];
   w.when = days.length >= 3 && fav && Math.max(...dn) > 1 ? { n: dn, day: dn.indexOf(Math.max(...dn)), share: Math.max(...dn) / days.length, court: fav[0], at: fav[1] } : null;
   w.mate = partner(w, T[B[2]], T[B[3]], T[B[4]]);
-  // "Ahead of x%": counted from the leaderboards, each person once (their busiest venue), rounded down, never counting ties as beaten.
-  const ppl = {}, tour = {}; Object.values(BOARDS).forEach(b => { (boards[b[0]]?.[b[2]] || []).forEach(r => { const k = low(r.Name), m = n(r['Matches played']); if (m && !(ppl[k]?.m >= m)) ppl[k] = { m, r: n(r.Rating) }; }); (boards[b[0]]?.[b[4]] || []).forEach(r => { const k = low(r['Player Name']), m = n(r.MP); if (m && !(tour[k]?.m >= m)) tour[k] = { m, w: n(r.won), a: n(r['A pts']), d: n(r['F Pts']) - n(r['A pts']) }; }); });
-  const P = Object.values(ppl), Q = Object.values(tour), Q3 = Q.filter(q => q.m >= 3), part = (a, f) => a.length > 9 ? Math.min(99, Math.floor(100 * a.filter(f).length / a.length)) : 0;
   const champs = new Set((dpl?.titles || []).flatMap(t => w.wins ? t[2] : [...t[2], ...t[3]]).map(low));
-  w.ahead = { played: part(P, q => q.m < total), rating: part(P, q => q.r < w.rating), won: part(Q, q => q.w < won), final: w.pod.length ? Math.min(99, Math.floor(100 * (1 - champs.size / P.length))) : 0, day: best ? Math.floor(100 * (best.of - best.rank) / best.of) : 0,
-    closer: part(Q3, q => q.w / q.m < won / tm), bandit: part(Q3, q => q.d / q.m < (gf - ga) / tm), glass: part(Q3, q => q.a / q.m > ga / tm) };
+  compare(w, all); w.ahead.rating = w.rating ? share(all.filter(q => q.r), q => q.r < w.rating) : 0;
+  w.ahead.final = w.pod.length ? Math.min(99, Math.floor(100 * (1 - champs.size / all.length))) : 0; w.ahead.day = best?.of ? Math.floor(100 * (best.of - best.rank) / best.of) : 0;
   w.cards = earned(w); w.shot = padelShot(w);
   return w;
 }
-// Played the league but no DPC match yet: a short story with the league record.
-const only = (player, dpl) => dpl && { name: String(player.name || session().name || 'Player').trim().split(/\s+/)[0], dpl, short: true };
+// Played the League but no other DPC match yet: the same story, counted from their League matches.
+function only(player, dpl, boards, d){
+  if (!dpl) return null;
+  const w = { name: String(player.name || session().name || 'Player').trim().split(/\s+/)[0], dpl, short: true, am: 0, tm: dpl.mp, won: dpl.w, total: dpl.mp, gf: dpl.a, ga: dpl.b, top3: 0, back: 0, gain: 0, late: '', pod: [], wins: 0, lgWin: dpl.finish === 'Champions', close: dpl.close, mates: dpl.mates, ahead: { final: 0, day: 0, rating: 0 } };
+  compare(w, everyone(boards, d)); w.cards = earned(w); w.shot = padelShot(w);
+  return w;
+}
+// Everyone once: their busiest venue's table (m matches, r rating; t, w, a, d: tournament matches, wins, games lost, difference) plus their League matches.
+function everyone(boards, d){
+  const ppl = {}, tour = {};
+  Object.values(BOARDS).forEach(b => { (boards[b[0]]?.[b[2]] || []).forEach(r => { const k = low(r.Name), m = n(r['Matches played']); if (m && !(ppl[k]?.m >= m)) ppl[k] = { m, r: n(r.Rating) }; }); (boards[b[0]]?.[b[4]] || []).forEach(r => { const k = low(r['Player Name']), m = n(r.MP); if (m && !(tour[k]?.t >= m)) tour[k] = { t: m, w: n(r.won), a: n(r['A pts']), d: n(r['F Pts']) - n(r['A pts']) }; }); });
+  const lg = (d ? d.teams : []).flatMap(t => t.squad.map(p => ({ k: low(p.n), ...record(d, t, p) }))).filter(q => q.mp), add = (q, l) => ({ ...q, m: q.m + l.mp, t: q.t + l.mp, w: q.w + l.w, a: q.a + l.b, d: q.d + l.a - l.b });
+  const out = [...new Set([...Object.keys(ppl), ...Object.keys(tour)])].map(k => { const q = { m: 0, r: 0, t: 0, w: 0, a: 0, d: 0, ...tour[k], ...ppl[k] }, l = lg.find(x => !x.used && x.k === low(d.names[k] ?? k)); if (!l) return q; l.used = true; return add(q, l); });
+  return [...out, ...lg.filter(l => !l.used).map(l => add({ m: 0, r: 0, t: 0, w: 0, a: 0, d: 0 }, l))];
+}
+// "Ahead of x%": rounded down, never counting ties as beaten.
+const share = (a, f) => a.length > 9 ? Math.min(99, Math.floor(100 * a.filter(f).length / a.length)) : 0;
+function compare(w, all){
+  const P = all.filter(q => q.m), Q = all.filter(q => q.t);
+  w.players = P.length; w.fewer = P.filter(q => q.m < w.total).length; w.avgM = P.reduce((x, q) => x + q.m, 0) / (P.length || 1);
+  w.ahead = { ...w.ahead, played: share(P, q => q.m < w.total), won: share(Q, q => q.w < w.won) };
+}
 let peek = null; // set when the player came in with phone + first name: view only, nothing saved
 const session = () => { if (peek) return { name: peek.name }; try { return JSON.parse(localStorage.getItem('dpcPlayerSession')) || {}; } catch (e) { return {}; } };
 // "27.05.2026, 3; 04.06.2026, 3.1" → points. A jump over 0.5 is a change of venue scale, not form: start after it.
@@ -152,15 +169,23 @@ function curve(h, now){
   const gain = {}; p.forEach((x, i) => { if (i) gain[x.m] = (gain[x.m] || 0) + x.r - p[i-1].r; });
   return { p, jumps: Object.keys(gain).filter(m => gain[m] >= .05).sort((a, b) => gain[b] - gain[a]).slice(0, 2).sort((a, b) => a - b).map(m => MONTHS[m].toLowerCase()) };
 }
+// One player's League numbers: matches, wins, games won (a) and lost (b), one-game matches, partners, days
+function record(d, t, p){
+  const o = { mp: 0, w: 0, a: 0, b: 0, close: 0, mates: [], days: [] }, me = low(p.a || p.n);
+  d.ties.forEach(x => x.matches.forEach(m => { if (m.nr || m.wo || !m.ap) return;
+    [[m.hp, x.home, 0], [m.ap, x.away, 1]].forEach(([pair, team, i]) => { const two = pair.split(' & ').map(low); if ((team !== t.name && team !== t.key) || !two.includes(me)) return;
+      const sets = m.score.split(',').map(q => q.trim().split('–').map(Number)), a = sets.reduce((k, q) => k + q[i], 0), b = sets.reduce((k, q) => k + q[1 - i], 0), mate = two.find(y => y !== me);
+      o.mp++; if (m.winner === team) o.w++; o.a += a; o.b += b; if (sets.length < 2 && Math.abs(a - b) === 1) o.close++; if (mate && !o.mates.includes(mate)) o.mates.push(mate);
+      o.days.push(Date.UTC(2026, 10, parseInt(x.fixture.replace(/\D+/, '')))); }); })); // season one: 20 to 29 November
+  return o;
+}
 // League record, only on an exact full-name match (names.json links the leaderboard's short names).
 function league(d, names){
   if (!d) return null;
-  const full = names.filter(Boolean).map(x => low(d.names[low(x)] ?? x)).filter(Boolean);
+  // peek.league: the League name saved with their number, so it is them even when two players share a name.
+  const full = [low(peek?.league), ...names.filter(Boolean).map(x => low(d.names[low(x)] ?? x))].filter(Boolean);
   for (const t of d.teams) for (const p of t.squad) if (full.includes(low(p.n))) {
-    let mp = 0, w = 0;
-    d.ties.forEach(x => x.matches.forEach(m => { if (m.nr || m.wo || !m.ap) return;
-      [[m.hp, x.home], [m.ap, x.away]].forEach(([pair, team]) => { if (String(pair).split(' & ').some(y => low(y) === low(p.a || p.n))) { mp++; if (m.winner === team) w++; } }); }));
-    return mp ? { team: t.name, crest: t.crest, finish: t.finish, mp, w } : null;
+    const q = record(d, t, p); if (q.mp) return { team: t.name, crest: t.crest, finish: t.finish, ...q };
   }
   return null;
 }
@@ -174,7 +199,7 @@ function tidyMatches(ms, dpl){
   const T = d => Date.parse(d + ' UTC'); let off = 1;
   for (const m of ms) { const x = String(m.matchId).match(/^(BP|FS)TM0*(\d+)/), t = x && (dpl?.titles || []).find(q => q[0] === `${x[1] === 'BP' ? 'Break Point' : 'First Serve'} #${x[2]}`); if (t) { const k = Math.round((T(t[1] + ' 2026') - T(m.date)) / 864e5); if (k >= 0 && k < 2) { off = k; break; } } }
   const seen = {};
-  return ms.filter(m => { const k = String(m.matchId).replace(' (carried)', ''); if (m.matchType !== 'Americano') return true; if (seen[k]) return false; return seen[k] = true; })
+  return ms.filter(m => { const k = m.matchId ? String(m.matchId).replace(' (carried)', '') : `${m.date}|${m.rank}`; /* share links carry no match ids */ if (m.matchType !== 'Americano') return true; if (seen[k]) return false; return seen[k] = true; })
     .map(m => { const t = new Date(T(m.date) + off * 864e5); return isNaN(t) ? m : { ...m, day: t.getUTCDay(), at: +t, date: `${t.getUTCDate()} ${MONTHS[t.getUTCMonth()].slice(0, 3)} ${t.getUTCFullYear()}` }; });
 }
 const RULES = {
@@ -183,7 +208,7 @@ const RULES = {
   comeback: ['The Comeback', w => w.back >= .1 && 2.4 + w.back, w => ['+' + w.back.toFixed(2), 'is how much your rating climbed back up', 'You came back stronger.']],
   climber: ['The Climber', w => w.gain >= .15 && 2.3 + w.gain, w => ['+' + w.gain.toFixed(2), 'is how much your rating went up this year', 'Your hard work is paying off.']],
   closer: ['The Closer', w => w.tm >= 3 && w.won / w.tm >= .6 && 2.2 + w.won / w.tm, w => [pct(w.won / w.tm), 'of your tournament matches won', 'When it matters, you get it done.']],
-  nail: ['The Nail Biter', w => w.close.length >= 2 && 2 + w.close.length / w.tm, w => [pct(w.close.length / w.tm), 'of your tournament matches finished just one game apart', 'You fight for every single point.']],
+  nail: ['The Nail Biter', w => w.close >= 2 && 2 + w.close / w.tm, w => [pct(w.close / w.tm), 'of your tournament matches finished just one game apart', 'You fight for every single point.']],
   bandit: ['Bandeja Bandit', w => w.tm >= 3 && (w.gf - w.ga) / w.tm >= 2 && 2.55 + (w.gf - w.ga) / w.tm / 5, w => ['+' + ((w.gf - w.ga) / w.tm).toFixed(1), 'more games than your opponents in an average tournament match', 'You take charge of the court.']],
   glass: ['The Glass Whisperer', w => w.tm >= 3 && w.ga / w.tm <= 3.5 && 3.02, w => [(w.ga / w.tm).toFixed(1), 'games is all your opponents win in an average tournament match', 'Your defence is so hard to beat.']],
   all: ['The All Rounder', w => w.mates.length >= 2 && 2 + w.mates.length / 4, w => [w.mates.length, 'different partners in tournaments', 'Everyone loves playing with you.']],
@@ -210,8 +235,8 @@ const SHOTS = {
 };
 function padelShot(w){
   const r = w.tm ? w.won / w.tm : 0, m = w.tm ? (w.gf - w.ga) / w.tm : 0, off = w.tm ? w.ga / w.tm : 9;
-  const [, shot, why] = [[w.total <= 2, 'Serve', `You’re off the mark: ${pl(w.total, 'match')}.`], [w.wins, 'Por Tres', w.wins > 1 ? `You won ${w.wins} DPC tournaments.` : 'You won a DPC tournament.'], [w.tm >= 2 && m >= 2, 'Kick Smash', 'When you win, you win big.'], [w.tm >= 2 && r >= .6, 'Smash', `You won ${pct(r)} of your tournament matches.`],
-    [w.top3 >= 2 && w.top3 / w.am >= .4, 'Vibora', `Top 3 in an americano ${w.top3} times.`], [w.close.length >= 2, 'Drop Shot', `Calm hands: ${w.close.length} matches finished one game apart.`], [w.gain >= .1, 'Chiquita', `Your rating went up by ${w.gain.toFixed(2)}.`], [w.back >= .1, 'Bajada', `Your rating climbed back up by ${w.back.toFixed(2)}.`],
+  const [, shot, why] = [[w.total <= 2, 'Serve', `You’re off the mark: ${pl(w.total, 'match')}.`], [w.lgWin && !w.wins, 'Por Tres', 'Your team won the Delhi Padel League.'], [w.wins, 'Por Tres', w.wins > 1 ? `You won ${w.wins} DPC tournaments.` : 'You won a DPC tournament.'], [w.tm >= 2 && m >= 2, 'Kick Smash', 'When you win, you win big.'], [w.tm >= 2 && r >= .6, 'Smash', `You won ${pct(r)} of your tournament matches.`],
+    [w.top3 >= 2 && w.top3 / w.am >= .4, 'Vibora', `Top 3 in an americano ${w.top3} times.`], [w.close >= 2, 'Drop Shot', `Calm hands: ${w.close} matches finished one game apart.`], [w.gain >= .1, 'Chiquita', `Your rating went up by ${w.gain.toFixed(2)}.`], [w.back >= .1, 'Bajada', `Your rating climbed back up by ${w.back.toFixed(2)}.`],
     [w.tm >= 2 && off <= 4.5, 'Bandeja', 'You make your opponents work for every game.'], [w.mates.length >= 2, 'Bandeja', `${w.mates.length} tournament partners, and you play well with them all.`],
     [w.total >= 8, 'Volley', `You played ${(w.total / w.avgM).toFixed(1)}x as many matches as the average DPC player.`], [w.tm, 'Flat Shot', `You go all in: ${pl(w.tm, 'tournament match')}.`], [1, 'Lob', `You always want one more: ${pl(w.am, 'americano')}.`]].find(x => x[0]);
   return { shot, why };
@@ -303,6 +328,9 @@ requestAnimationFrame(frame);
 
 // ── screens: [where the ball goes, what is written, class] ──
 let W = null, SC = [], at = -1, guess = null;
+// The League card's logos load as the Wrap opens, so they are there when the card comes up. One more try if the network drops.
+const logos = [], loadLogos = () => { if (W?.dpl) for (const u of ['../img/crest.jpg', `../league/crests/${W.dpl.crest}.png`]) { const i = new Image(); i.src = u; logos.push(i); } };
+addEventListener('error', e => { const i = e.target; if (i.matches?.('.dpl img') && !i.dataset.again) { i.dataset.again = 1; setTimeout(() => i.src = i.src.split('?')[0] + '?again', 800); } }, true);
 const LOW = spot(.1, .17, .47), TOP = spot(0, .65, .43), HIGH = spot(.1, .785, .25, { racket: 1, tilt: -1.2 }), NET = spot(0, .65, .43), END = spot(.02, .03, .5);
 const h1 = (s, z = 40) => `<h1 style="--z:${z}">${s}</h1>`, p = s => `<p>${s}</p>`;
 // How far ahead of everyone else: on one screen only, the player's strongest, and only from 50% up.
@@ -312,10 +340,10 @@ const sCover = () => [LOW, r(0, h1(`${esc(W.name)}, your 2026 on court.`, 56)) +
 const options = t => [[t, t + 2 + Math.round(t * .4), t * 2 + 4], [Math.max(1, Math.round(t * .55)), t, Math.round(t * 1.5) + 2], [Math.round(t * .3), Math.round(t * .65), t]][t < 5 ? t % 2 && t > 2 ? 1 : 0 : t % 3];
 const sGuess = () => guess === null ? [spot(.1, .435, .235, { racket: 1, tilt: .6 }), r(0, h1('How many matches did you play this year?', 34)) + r(1, p('Take a guess.')) + `<div class="end opts">${options(W.total).map((v, i) => r(2 + i, `<button data-g="${v}">${v}</button>`)).join('')}</div>`, 'top']
   : [TOP, `<div class="mid">${r(0, `<b class="huge" data-n="${W.total}">${W.total}</b>`)}</div>` + `<div class="end">${r(1, h1(W.total === 1 ? 'match.' : 'matches.', 36))}${r(2, p((guess === W.total ? 'Spot on. ' : guess ? `You said ${guess}. ` : '') + (W.cards.some(c => c.k === 'regular') ? 'That’s a lot of great padel.' : W.ahead.played >= 50 ? '' : 'A great start.')))}${ahead(5, 'played')}</div>`, ''];
-const sTour = () => [HIGH, `<div class="end">${r(0, p('In DPC tournaments'), 'lead')}${r(1, h1(W.won ? `You won ${W.won} of your ${pl(W.tm, 'match')}.` : `You played ${pl(W.tm, 'match')}.`, 40))}<div class="dots" style="--k:${W.tm > 16 ? 14 : 24}">${Array.from({ length: Math.min(W.tm, 40) }, (_, i) => `<i class="${i < W.won ? 'on' : ''}" style="--i:${i}"></i>`).join('')}</div>${r(4, p(!W.won ? 'The first win is on its way.' : W.won === W.tm ? 'A perfect record.' : 'Well played.'))}${ahead(7, 'won', 'tournament players')}</div>`, ''];
-const sPodium = () => { const w = W.wins; return [NET, `<div class="onball">${r(1, `<b class="huge">${w || 2}</b>`)}</div><div class="end">${r(0, h1(w ? 'Champion.' : 'Finalist.', 54))}${r(1, p(w ? w === 1 ? 'You won a DPC tournament.' : `You won ${w} DPC tournaments.` : 'You finished 2nd in a DPC tournament.'))}${ahead(3, 'final')}</div>`, '']; };
+const sTour = () => [HIGH, `<div class="end">${r(0, p(W.short ? 'In the Delhi Padel League' : W.dpl ? 'In tournaments and the League' : 'In DPC tournaments'), 'lead')}${r(1, h1(W.won ? `You won ${W.won} of your ${pl(W.tm, 'match')}.` : `You played ${pl(W.tm, 'match')}.`, 40))}<div class="dots" style="--k:${W.tm > 16 ? 14 : 24}">${Array.from({ length: Math.min(W.tm, 40) }, (_, i) => `<i class="${i < W.won ? 'on' : ''}" style="--i:${i}"></i>`).join('')}</div>${r(4, p(!W.won ? 'The first win is on its way.' : W.won === W.tm ? 'A perfect record.' : 'Well played.'))}${ahead(7, 'won', 'tournament players')}</div>`, ''];
+const sPodium = () => { const w = W.wins + (W.lgWin ? 1 : 0), dpc = `You won ${W.wins === 1 ? 'a DPC tournament' : `${W.wins} DPC tournaments`}`; return [NET, `<div class="onball">${r(1, `<b class="huge">${w || 2}</b>`)}</div><div class="end">${r(0, h1(w ? 'Champion.' : 'Finalist.', 54))}${r(1, p(W.lgWin ? W.wins ? `${dpc}, and your team won the League.` : 'Your team won the Delhi Padel League.' : w ? `${dpc}.` : 'You finished 2nd in a DPC tournament.'))}${ahead(3, 'final')}</div>`, '']; };
 // No final? Then your best americano gets the moment instead.
-const sBest = () => { const b = W.best; return [NET, `<div class="onball">${r(1, `<b class="huge">${b.rank}</b>`)}</div><div class="end">${r(0, p('Your best day'), 'lead')}${r(1, h1(`${ord(b.rank)} of ${b.of} players.`, 46))}${r(2, p(`Americano, ${short(b.date)}.`))}${r(3, p(b.rank <= 3 ? 'You made the podium.' : 'Your best finish of the year.'))}${ahead(5, 'day', 'players that day')}</div>`, '']; };
+const sBest = () => { const b = W.best; return [NET, `<div class="onball">${r(1, `<b class="huge">${b.rank}</b>`)}</div><div class="end">${r(0, p('Your best day'), 'lead')}${r(1, h1(b.of ? `${ord(b.rank)} of ${b.of} players.` : `${ord(b.rank)} place.`, 46))}${r(2, p(`Americano, ${short(b.date)}.`))}${r(3, p(b.rank <= 3 ? 'You made the podium.' : 'Your best finish of the year.'))}${ahead(5, 'day', 'players that day')}</div>`, '']; };
 const months = () => { const o = {}, c0 = W.curve.p[0]; W.curve.p.forEach(q => o[q.m] = q.r); return Object.entries(o).map(([m, r]) => ({ m: +m, r })).sort((a, b) => a.m - b.m).flatMap((q, i) => !i && Math.abs(q.r - c0.r) > .005 ? [{ m: q.m, r: c0.r }, q] : [q]); };
 function sRating(){
   const m = months(), v = m.map(q => q.r), lo = Math.min(...v), hi = Math.max(.12, Math.max(...v) - lo), P = m.map((q, i) => [m.length < 2 ? 156 : 10 + i * 292 / (m.length - 1), 130 - (m.length < 2 ? .5 : (q.r - lo) / hi) * 100]);
@@ -330,7 +358,7 @@ const sLeague = () => [spot(0, .565, .4, { green: 1 }), `<div class="lg-top"><im
 function sName(){ const [def, path] = SHOTS[W.shot.shot]; return [spot(.14, -.02, .42), r(0, p('If you were a padel shot, you’d be the')) + r(2, h1(`${W.shot.shot}.`, 58)) + `<svg class="line shot" viewBox="0 -190 360 200"><defs>${HEAT}</defs><path class="g" d="M8 0H352M180 0V-34"/><path d="${path}" pathLength="1" stroke="url(#heat)"/><circle class="fly" r="9" style="offset-path:path('${path}')"/></svg>` + r(4, p(def)) + r(5, p(W.shot.why), 'dim'), 'top']; }
 // last screen is one SVG, so the saved picture is exactly what they see
 const T = (s, x, y, z, f, o = '') => `<text x="${x}" y="${y}" font-size="${z}" fill="${f}" ${o}>${s}</text>`;
-const line = () => `${pl(W.total, 'match')}. ${W.won ? `${pct(W.won / W.tm)} won. ` : W.best ? `Best finish ${ord(W.best.rank)}. ` : ''}${W.wins ? `${W.wins} ${W.wins === 1 ? 'trophy' : 'trophies'}.` : `Rated ${W.rating.toFixed(2)}.`}`;
+const line = () => `${pl(W.total, 'match')}. ${W.won ? `${pct(W.won / W.tm)} won. ` : W.best ? `Best finish ${ord(W.best.rank)}. ` : ''}${W.wins + W.lgWin ? W.short ? 'League champion.' : pl(W.wins + W.lgWin, 'trophy').replace('trophys', 'trophies') + '.' : W.short ? `${esc(W.dpl.team)}.` : `Rated ${W.rating.toFixed(2)}.`}`;
 function poster(){
   const c = W.cards, w = 98, g = 9, x0 = 180 - (c.length * w + (c.length - 1) * g) / 2;
   return `<defs>${HEAT}${[0, 1, 2].map(i => `<linearGradient id="k${i}" x1="${[0, 1, .3][i]}" y1="0" x2="${[1, 0, .7][i]}" y2="1">${[['#ff7655', '#ff9d9a', '#b0a1ff'], ['#b0a1ff', '#8cc4ef', '#6bdedb'], ['#e3f554', '#f3b352', '#ff7655']][i].map((q, j) => `<stop offset="${j / 2}" stop-color="${q}"/>`).join('')}</linearGradient>`).join('')}</defs>`
@@ -351,7 +379,7 @@ function show(i, dir = 1){
   aim = ball; kick = 1.5; s.className = `${cls} ${dir < 0 ? 'back' : ''}`;
   s.innerHTML = `<svg class="logo" viewBox="25 9 150 24" aria-hidden="true">${mark(WHT)}</svg>${SC.length > 1 ? SND() : ''}${bars(i)}<div class="pg">${h}</div>${foot || (SC.length > 1 ? `<div class="foot"><button data-share="1">${UP}Share</button></div>` : '')}`; s.classList.toggle('one', SC.length < 2);
   was.forEach(o => { o.classList.add(dir < 0 ? 'outb' : 'out'); setTimeout(() => o.remove(), 420); });
-  st.append(s); fit(s); at = i;
+  st.append(s); fit(s); at = i; if (i && i === SC.length - 1) seen('finish');
   s.classList.add('flat'); words = textAt(s, st); s.classList.remove('flat'); clear = 0; clearTimeout(settle); settle = setTimeout(remeasure, 1800); // again once fonts and motion have settled
   SHOT = null; clearTimeout(soon); if (SC.length > 1) soon = setTimeout(() => ready(), 1900);
   s.querySelectorAll('[data-n]').forEach(q => { const to = +q.dataset.n, t0 = performance.now(), ms = Math.min(1600, to * 70 + 100); (function f(t){ const k = Math.min(1, Math.max(0, (t - t0 - 350) / ms)); q.textContent = Math.round(to * k); if (k < 1) requestAnimationFrame(f); })(t0); setTimeout(() => q.textContent = to, ms + 500); });
@@ -401,8 +429,8 @@ st.addEventListener('click', e => {
 });
 addEventListener('keydown', e => { if (e.target.closest?.('input')) return; if (['ArrowRight', 'ArrowDown'].includes(e.key)) go(1); else if (['ArrowLeft', 'ArrowUp'].includes(e.key)) go(-1); });
 function start(w){
-  W = w; guess = null;
-  SC = w.short ? [sCover, sLeague] : [sCover, sGuess, ...(w.tm ? [sTour] : []), ...(w.pod.length ? [sPodium] : w.best ? [sBest] : []), sRating, ...w.cards.map((c, i) => () => sCard(c, i)), ...(w.when ? [sDay] : []), ...(w.dpl ? [sLeague] : []), sName, sShare];
+  W = w; guess = null; loadLogos();
+  SC = w.short ? [sCover, sGuess, sTour, ...(w.lgWin ? [sPodium] : []), ...w.cards.map((c, i) => () => sCard(c, i)), sLeague, sName, sShare] : [sCover, sGuess, ...(w.tm ? [sTour] : []), ...(w.pod.length || w.lgWin ? [sPodium] : []), ...(w.best && !w.pod.length ? [sBest] : []), sRating, ...w.cards.map((c, i) => () => sCard(c, i)), ...(w.when ? [sDay] : []), ...(w.dpl ? [sLeague] : []), sName, sShare];
   show(0);
 }
 document.fonts.addEventListener('loadingdone', () => fit(st)); // measure again if the font lands late
@@ -431,11 +459,21 @@ async function picture(){
 // ── share link: opens this player's Wrapped without a login, view only (supabase/wrapped-share.sql) ──
 let LINK = null;
 const shareCode = async key => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('wrapped:' + key)))].map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 32);
+// ── who opens it: whose Wrap, how, and a random id for this browser. No names or numbers (supabase/wrap-opens.sql) ──
+let SEEN = null;
+function seen(event){
+  if (!SEEN?.code || SEEN[event] || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return; // once each per opening
+  SEEN[event] = true; let vid = '';
+  try { vid = localStorage.getItem('dplVid') || ''; if (!vid) localStorage.setItem('dplVid', vid = Math.random().toString(36).slice(2, 12)); } catch (e) {}
+  fetch(`${SB.url}/rest/v1/wrap_opens`, { method: 'POST', keepalive: true, headers: { ...H, Prefer: 'return=minimal' }, body: JSON.stringify({ code: SEEN.code, how: SEEN.how, event, vid: vid || 'none', device: matchMedia('(max-width: 767px)').matches ? 'mobile' : 'desktop' }) }).catch(() => {});
+}
 async function copy(){
+  seen('share');
   try { await navigator.clipboard.writeText(LINK); window.DPC?.toast('Link copied. Paste it anywhere.'); } catch (e) { prompt('Copy your link', LINK); }
 }
 // Share opens the phone's own share screen with the picture; browsers without one save it instead
 async function sharePic(){
+  seen('share');
   let f; try { f = await ready(); } catch (e) { return window.DPC?.toast('That picture didn’t load. Try once more.'); }
   if (!navigator.canShare?.({ files: [f] })) { save(f); return window.DPC?.toast('Picture saved. Post it to your story.'); }
   try { await navigator.share({ files: [f] }); } catch (e) { if (e.name === 'NotAllowedError') window.DPC?.toast('Your picture is ready. Tap Share again.'); else if (!['AbortError', 'InvalidStateError'].includes(e.name)) save(f); }
@@ -446,51 +484,31 @@ function save(f){ const a = document.createElement('a'); a.href = URL.createObje
 const ONLY = null; // early look: leaderboard names that may open it; set to null to open it for everyone
 let act = () => {};
 function note(a, b, c, lines, label, f, out){ SC = [() => [LOW, r(0, h1(`${a} ${b} ${c}`, 44)) + r(1, p(lines.join(' '))) + r(2, `${label ? `<button data-act="1">${label}</button>` : ''}${out ? '<button data-out="1" class="tx">Log out</button>' : ''}`, 'pair'), 'top']]; act = f || (() => {}); show(0); }
-// Log in without leaving Wrapped: same players API and same saved session as /login/
+// Someone already logged in to the Dashboard on this phone goes straight in
 const logout = () => { peek = null; ['dpcDashKey', 'dpcPlayerSession', 'dpcPlayerPhone', 'dpcPlayerSessionSavedAt'].forEach(k => localStorage.removeItem(k)); };
 const API = 'https://script.google.com/macros/s/AKfycbxBKSqH8hrrf_8K55R1jOZm8g7tY4phD0pL_dSLgV3_0eSaI05kMGGAur5EhWDLCSyN/exec';
-// Wrong or forgotten password: Wrapped opens with the number alone, view only.
-const byPhone = phone => json(API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ action: 'wrapped', phone }) });
-async function noWorries(phone, asked = byPhone(phone)){
+// The number alone opens it, view only. No password: that is only for the Dashboard.
+async function byPhone(phone){
   waiting(); boards().catch(() => {});
   try {
-    const a = await asked;
-    if (!a.success) return login(true, phone, a.message);
+    const a = await json(API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ action: 'wrapped', phone }) });
+    if (!a.success) return login(phone, a.message);
     peek = a; load(true);
-  } catch (err) { window.DPC?.report('Wrapped: login', err); login(true, phone, OOPS); }
+  } catch (err) { window.DPC?.report('Wrapped: login', err); login(phone, OOPS); }
 }
+// Opened by number without an account on the site: offer one. They come back here after.
+const unregistered = () => peek?.registered === false;
+function register(){ try { sessionStorage.setItem('dpcNext', 'wrapped'); } catch (e) {} location.href = 'https://www.padelcollectiveindia.com/login/?tab=register'; }
 const OOPS = 'Double fault, and it’s ours. Take another serve in a minute.';
 // First thing anyone sees: the Wrap, not a form
 function intro(){ SC = [() => [spot(.08, .1, .4), r(0, h1('DPC<br>Wrap<br>2026', 100)) + `<div class="end">${r(2, '<button data-act="1">See my year</button>', 'wide')}</div>`, 'top']]; act = () => login(); show(0); }
-function login(forgot, was = '', msg = ''){
-  const [title, sub, go] = forgot ? ['No worries.', 'We’ll still serve your Wrap.', 'Continue'] : ['DPC Wrap 2026', 'Log in to see your year.', 'Show my year'];
-  SC = [() => [LOW, r(0, h1(title, 46)) + r(1, `<p>${sub}</p>`), 'top']]; show(0);
-  st.lastElementChild.querySelector('.pg').insertAdjacentHTML('beforeend', `<form class="log" novalidate><label>Phone number<input name="phone" type="tel" inputmode="tel" autocomplete="username" placeholder="98xxxxxxxx"></label>${forgot ? '' : '<label>Password<input name="password" type="password" autocomplete="current-password"></label>'}<p role="alert"></p><button>${go}</button><a href="#" data-swap>${forgot ? 'I remember my password' : 'Forgot password?'}</a>${forgot ? '<a target="_blank" rel="noopener" href="https://www.padelcollectiveindia.com/login/?tab=forgot">Set a new password</a>' : ''}</form>`);
-  const f = st.lastElementChild.querySelector('.log'), p = f.querySelector('p'), b = f.querySelector('button');
-  f.querySelector('[data-swap]').onclick = e => { e.preventDefault(); e.stopPropagation(); const v = tidy(f.phone.value); login(!forgot, v); };
+function login(was = '', msg = ''){
+  SC = [() => [LOW, r(0, h1('DPC Wrap 2026', 46)) + r(1, '<p>Enter your number to see your year.</p>'), 'top']]; show(0);
+  st.lastElementChild.querySelector('.pg').insertAdjacentHTML('beforeend', `<form class="log" novalidate><label>Phone number<input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="98xxxxxxxx"></label><p role="alert"></p><button>Show my year</button></form>`);
+  const f = st.lastElementChild.querySelector('.log'), p = f.querySelector('p');
   f.phone.value = was; p.textContent = msg;
-  if (forgot) f.lastElementChild.onclick = () => { try { sessionStorage.setItem('dpcNext', 'wrapped'); } catch (e) {} };
-  let asked = null; // set after a wrong password: the button becomes Continue, until they type again
-  f.oninput = () => { if (asked) { asked = null; p.textContent = ''; b.textContent = go; } };
-  f.onsubmit = async e => {
-    e.preventDefault(); const phone = f.phone.value = tidy(f.phone.value), secret = forgot ? '' : f.password.value; p.textContent = '';
-    if (!phone || !forgot && !secret) return p.textContent = `Enter your phone number${forgot ? '' : ' and password'}.`;
-    if (forgot) return noWorries(phone);
-    if (asked) return noWorries(phone, asked);
-    b.disabled = true; b.textContent = 'Checking…';
-    try {
-      const a = await json(API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ action: 'login', phone, password: secret }) });
-      if (!a.success) {
-        if (/not found/i.test(a.message)) return p.textContent = 'We can’t find that number. Use the one you registered with.';
-        p.innerHTML = `<b>${/incorrect/i.test(a.message) ? 'Wrong password.' : 'No password set yet.'}</b> Don’t worry, we’ll still serve your Wrap. Change it later.`;
-        asked = byPhone(phone); asked.catch(() => {}); // fetched while they read, so Continue is quick
-        return;
-      }
-      Object.entries({ dpcDashKey: a.key || '', dpcPlayerSession: JSON.stringify(a.player), dpcPlayerPhone: phone, dpcPlayerSessionSavedAt: String(Date.now()) }).forEach(([k, v]) => localStorage.setItem(k, v));
-      load();
-    } catch (err) { window.DPC?.report('Wrapped: login', err); p.textContent = OOPS; }
-    finally { b.disabled = false; b.textContent = asked ? 'Continue' : go; }
-  };
+  if (/find that number/.test(msg)) { f.insertAdjacentHTML('beforeend', '<a target="_blank" rel="noopener" href="https://www.padelcollectiveindia.com/login/?tab=register">New to DPC? Create your account</a>'); f.lastElementChild.onclick = e => { e.preventDefault(); register(); }; }
+  f.onsubmit = e => { e.preventDefault(); const phone = f.phone.value = tidy(f.phone.value); if (phone) byPhone(phone); else p.textContent = 'Enter your phone number.'; };
 }
 const json = async (u, o) => { const r = await fetch(u, o); if (!r.ok) throw new Error(`${r.status} ${u.split('?')[0]}`); return r.json(); };
 const boards = async () => {
@@ -518,14 +536,15 @@ async function load(said){
     const [me, rows, dpl] = await Promise.all([
       peek || json(`${SB.url}/rest/v1/rpc/dashboard_for`, { method: 'POST', headers: H, body: JSON.stringify({ k: key }) }),
       boards(),
-      Promise.all([json('../league/teams/teams.json?v=2'), json('../league/results/results.json?v=1'), json('names.json?v=2'), json('titles.json?v=1')]).then(([teams, r, names, titles]) => ({ teams, ties: r.ties, names, titles })).catch(() => null),
+      Promise.all([json('../league/teams/teams.json?v=2'), json('../league/results/results.json?v=1'), json('names.json?v=3'), json('titles.json?v=2')]).then(([teams, r, names, titles]) => ({ teams, ties: r.ties, names, titles })).catch(() => null),
     ]);
     if (!me?.player && !session().name) { logout(); return login(); }
     const w = wrap(me?.player || {}, me?.matches || [], Object.fromEntries(rows.map(r => [r.source, r.payload])), dpl);
-    if (!w) return note('Your year', 'starts', 'now.', ['No DPC matches', 'in 2026 yet.'], 'Home', () => location.href = '../app/', !peek?.shared);
+    if (!w) return note('Your year', 'starts', 'now.', ['No DPC matches', 'in 2026 yet.'], unregistered() ? 'Create your account' : 'Home', () => unregistered() ? register() : location.href = '../app/', !peek);
     if (ONLY && !ONLY.includes(w.key) && location.hostname !== 'localhost') return note('Coming', 'very', 'soon.', ['Your 2026 on court', 'is warming up.'], 'Home', () => location.href = '../app/', !peek?.shared);
     LINK = null; const c = peek ? !peek.shared && peek.share : await shareCode(key).catch(() => null); if (c) LINK = `${new URL("./",location.href.split("#")[0])}#${c}`;
-    start(w);
+    SEEN = { code: peek?.shared ? code : peek ? peek.code || c : c, how: peek?.shared ? 'link' : peek ? 'number' : 'login' };
+    start(w); seen('open');
   } catch (e) { window.DPC?.report('Wrapped: load', e); note('Out.', 'Second', 'serve?', ['We couldn’t load', 'your year.'], 'Try again', load); }
 }
 load();

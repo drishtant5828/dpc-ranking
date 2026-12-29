@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><script src="../demo.js?v=9"></script>
+<head><script src="../demo.js?v=10"></script>
 <script src="../errors.js?v=1"></script>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
@@ -230,11 +230,11 @@ function home(){
         <label>Date</label><input class="inp" type="date" id="fDate" value="${today()}"/>
         <div class="two planOnly"><div><label>Time</label><input class="inp" id="fTime" placeholder="7 PM"/><div id="eTime"></div></div>
           <div><label>Where</label><input class="inp" id="fPlace" placeholder="Court / club"/><div id="ePlace"></div></div></div>
-        <div class="planOnly"><label>Level</label>
-          <div class="lvls" id="fLvl">${LEVELS.map(([n], i) => `<button type="button" class="pchip" data-l="${i}">${n}</button>`).join("")}<button type="button" class="pchip" data-l="">Any level</button></div>
-          <div class="two" style="grid-template-columns:1fr 1fr"><div><label>Rating from</label><input class="inp" id="fMin" inputmode="decimal" placeholder="2.5"/></div>
+        <div class="planOnly"><label>${APP ? "Rating" : "Level"}</label>
+          <div class="lvls" id="fLvl">${LEVELS.map(([n], i) => `<button type="button" class="pchip" data-l="${i}">${n}</button>`).join("")}<button type="button" class="pchip" data-l="">${APP ? "Any rating" : "Any level"}</button></div>
+          <div class="two" style="grid-template-columns:1fr 1fr"><div><label>${APP ? "From" : "Rating from"}</label><input class="inp" id="fMin" inputmode="decimal" placeholder="2.5"/></div>
             <div><label>to</label><input class="inp" id="fMax" inputmode="decimal" placeholder="3.5"/></div></div>
-          <div class="hint" id="fLvlSaid">Pick a level, or Any level.</div></div>
+          <div class="hint" id="fLvlSaid">${APP ? "Pick a rating, or Any rating." : "Pick a level, or Any level."}</div></div>
         <label>Players</label>
         <div class="picked me"><span>You</span></div>
         ${[2,3,4].map(s => `<div id="seat${s}" style="margin-top:8px"></div>`).join("")}
@@ -251,7 +251,7 @@ function home(){
   const lvlSaid = () => { const t = levelText($("fMin").value, $("fMax").value), lo = num($("fMin").value), hi = num($("fMax").value);
     if (t) LVL = true;
     document.querySelectorAll("#fLvl button").forEach(b => b.classList.toggle("on", b.dataset.l === "" ? LVL && !t : !!t && LEVELS[b.dataset.l][1] === lo && LEVELS[b.dataset.l][2] === hi));
-    $("fLvlSaid").textContent = t ? `${t[0]} · ${t[1]}` : LVL ? "Open to every level." : "Pick a level, or Any level.";
+    $("fLvlSaid").textContent = t ? `${t[0]} · ${t[1]}` : LVL ? (APP ? "Open to every rating." : "Open to every level.") : APP ? "Pick a rating, or Any rating." : "Pick a level, or Any level.";
     $("fLvlSaid").classList.toggle("er", !LVL && $("fLvlSaid").classList.contains("er")); };
   document.querySelectorAll("#fLvl button").forEach(b => b.onclick = () => { const L = LEVELS[b.dataset.l] || [, null, null]; LVL = true;
     $("fMin").value = L[1] != null ? L[1].toFixed(1) : ""; $("fMax").value = L[2] != null ? L[2].toFixed(1) : ""; lvlSaid(); });
@@ -336,7 +336,7 @@ async function create(){
       g.rmin = lo; g.rmax = hi;
       const lv = levelText(lo, hi), open = 3 - seats.length;
       ok = await confirmBox("Create this game?", [["When", esc(`${fmtDate(g.date)} · ${g.time}`)], ["Where", esc(g.place)],
-        ["Level", esc(lv ? `${lv[0]} · ${lv[1]}` : "Any level")],
+        [APP ? "Rating" : "Level", esc(lv ? `${lv[0]} · ${lv[1]}` : APP ? "Any rating" : "Any level")],
         ["Players", esc([1, 2, 3, 4].map(full).filter(x => x !== "Open spot").join(", ") + (open ? ` + ${open} open spot${open > 1 ? "s" : ""}` : ""))]],
         "Create game", $("fAll").checked ? "All logged-in DPC players will see it and can join." : "Anyone with the link can join.");
     }

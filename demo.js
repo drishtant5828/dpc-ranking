@@ -26,6 +26,10 @@
     const by = l => l.sort((x, y) => y.Score - x.Score); return [by(all), by(tm), by(am)]; };
   const B = [[BP, 'breakPoint', 'breakPointOverall', 'breakPointTournament', 'breakPointAmericano'], [FS, 'firstServe', 'rankings', 'tournamentScores', 'firstServe'], [NP, 'netPositive', 'netPositiveOverall', 'netPositiveTournament', 'netPositiveAmericano']]
     .map(([P, source, a, t, m]) => { const [x, y, z] = table(P); return { source, payload: { [a]: x, [t]: y, [m]: z } }; });
+  const GIRLS = new Set('Tara,Naina,Mira,Anika,Sara,Diya,Rhea,Myra,Kiara,Aditi,Inaya,Tanya,Jiya,Avni,Aisha,Leela,Nitya,Zara,Ira'.split(','));
+  B.forEach(b => Object.values(b.payload)[0].forEach(r => r.Girls = GIRLS.has(r.Name.split(' ')[0])));
+  B.push({ source: 'matchPoint', payload: { players: ['Armaan Seth', 'Karan Vohra', 'Dev Nanda', 'Sahil Batra', 'Nakul Jain', 'Rishi Arora'].map((name, i) => ({ name, rating: +(4.8 - i * .1).toFixed(2), score: 64 - i * 7, matchesPlayed: 9 - i })) } },
+    { source: 'noida', payload: { data: ['Madhur Tyagi', 'Rohit Bhati', 'Isha Chauhan', 'Aman Rana', 'Pooja Nagar', 'Kartik Sharma', 'Neha Gautam'].map((playerName, i) => ({ playerName, rating: +(3.4 - i * .08).toFixed(2), score: 42 - i * 5, mp: 7 - (i >> 1) })) } });
   const RATE = Object.fromEntries([...BP, ...FS, ...NP].map(p => [p[0], p[1]])), pals = BP.map(p => p[0]).filter(n => n !== ME);
 
   // ── your matches: 11 americanos, 7 tournament matches, 2 friendlies ──
@@ -71,6 +75,7 @@
   // ── answers what Supabase would ──
   const J = (x, status = 200) => new Response(JSON.stringify(x), { status, headers: { 'Content-Type': 'application/json' } }), no = m => J({ message: m }, 400);
   const RPC = {
+    account_delete: () => null,
     dashboard_for: () => DASH, pg_mine: () => G.filter(g => g.you), pg_open: () => G.filter(g => g.listed && !g.you && g.seats.length < 4).sort((a, b) => a.date.localeCompare(b.date)),
     player_view: a => view(a.n), pg_view: (a, g) => g, pg_search: a => Object.keys(RATE).filter(n => n !== ME && n.toLowerCase().includes(a.q.toLowerCase())).slice(0, 8).map(n => ({ name: n, rating: RATE[n] })),
     pg_create: ({ g }) => { const c = 'n' + Date.now().toString(36); G.unshift({ ...game(c, {}, [ME], 1), date: g.date, time: g.time || null, place: g.place || null, rmin: g.rmin ?? null, rmax: g.rmax ?? null, rounds: g.rounds || null, status: g.rounds ? 'pending' : 'open', scored_at: g.rounds ? iso(0) : null, scored_by_seat: g.rounds ? 1 : null, seats: [S(1, ME), ...g.seats.map(s => S(s.seat, s.name, { member: s.member, has_phone: s.member || !!s.phone }))] }); return c; },
