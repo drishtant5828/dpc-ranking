@@ -1,13 +1,15 @@
 // Test site only: sample data. Opens with ?demo, lasts for this tab. Everyone here is made up and nothing is sent or saved.
+// ?demo&me asks for a phone number, then shows that player's own profile, matches and the real leaderboard, with the sample games on top. Kept in this tab only.
 // Logged in for real, only two gaps are filled: no open games and no DPC games. Those say "sample" and joining them stays on the phone.
 (() => {
   const L = localStorage, SS = sessionStorage, q = new URLSearchParams(location.search);
-  if (q.has('demo')) { SS.setItem('dpcDemo', '1'); SS.removeItem('dpcDemoG'); SS.removeItem('dpcDemoRsvp'); SS.removeItem('dpcBoards'); q.delete('demo'); history.replaceState(null, '', location.pathname + (String(q) ? '?' + q : '') + location.hash); }
-  const demo = !!SS.getItem('dpcDemo'), who = () => { try { return JSON.parse(L.getItem('dpcPlayerSession')).name; } catch (e) {} }, ME = demo ? 'Aarav Sood' : who() || 'You', on = () => SS.getItem('dpcDemo');
-  const leave = () => ['dpcDemo', 'dpcDemoG', 'dpcBoards', 'dpcDemoSeen', 'dpcDemoRsvp'].forEach(k => SS.removeItem(k));
+  if (q.has('demo')) { SS.setItem('dpcDemo', '1'); SS.removeItem('dpcDemoG'); SS.removeItem('dpcDemoRsvp'); SS.removeItem('dpcBoards'); SS.removeItem('dpcDemoMe'); q.has('me') ? SS.setItem('dpcDemoAsk', '1') : SS.removeItem('dpcDemoAsk'); q.delete('demo'); q.delete('me'); history.replaceState(null, '', location.pathname + (String(q) ? '?' + q : '') + location.hash); }
+  let OWN = null; try { OWN = JSON.parse(SS.getItem('dpcDemoMe')); } catch (e) {}
+  const demo = !!SS.getItem('dpcDemo'), who = () => { try { return JSON.parse(L.getItem('dpcPlayerSession')).name; } catch (e) {} }, ME = demo ? OWN?.player.name || 'Aarav Sood' : who() || 'You', on = () => SS.getItem('dpcDemo');
+  const leave = () => ['dpcDemo', 'dpcDemoMe', 'dpcDemoAsk', 'dpcDemoG', 'dpcBoards', 'dpcDemoSeen', 'dpcDemoRsvp'].forEach(k => SS.removeItem(k));
   // the saved login on this phone is hidden while sample data shows, never changed
   const SP = Storage.prototype, { getItem, setItem, removeItem } = SP, mine = (s, k) => s === L && on() && /^dpc/.test(k);
-  if (demo) window.DPC_SAMPLE = true;
+  if (demo && !OWN) window.DPC_SAMPLE = true; // their own view: other players' profiles as in the real app
   SP.getItem = function (k) { return !mine(this, k) ? getItem.call(this, k) : k === 'dpcDashKey' ? 'sample' : k === 'dpcPlayerSession' ? JSON.stringify({ name: ME }) : k === 'dpcAppSeen' ? SS.getItem('dpcDemoSeen') : k === 'dpcPlayerPhone' ? '9800000000' : k === 'dpc_rsvpd_v3' ? SS.getItem('dpcDemoRsvp') || '{"ev0":{"status":"confirmed"}}' : null; };
   SP.setItem = function (k, v) { if (!mine(this, k)) return setItem.call(this, k, v); if (k === 'dpcAppSeen') SS.setItem('dpcDemoSeen', v); if (k === 'dpc_rsvpd_v3') SS.setItem('dpcDemoRsvp', v); };
   SP.removeItem = function (k) { if (!mine(this, k)) return removeItem.call(this, k); if (k === 'dpcDashKey') { leave(); setTimeout(() => location.reload(), 50); } };
@@ -39,7 +41,7 @@
   ['6-3', '6-4', '5-6', '6-2', '6-5', '3-6', '6-4'].forEach((score, i) => { const [p, a, b] = some(3); M.push({ date: long(-7 - (i >> 1) * 35), venue: 'Breakpoint', matchId: 'BPTM0' + (58 - i), matchType: 'Tournament', playerName: ME, partner: p, opp1: a, opp2: b, score, result: +score[0] > +score[2] ? 'W' : 'L' }); });
   [['W', -2, ['Tara Bhasin', 'Veer Chadha', 'Mira Dutta']], ['L', -12, ['Naina Sethi', 'Zorawar Gill', 'Reyansh Kohli']]].forEach(([result, d, [p, a, b]], i) => M.push({ date: long(d), venue: 'Breakpoint', matchId: 'BPPM00' + (4 - i), matchType: 'Personal', playerName: ME, partner: p, opp1: a, opp2: b, score: '', result }));
   const pts = (a, b, dp) => Array.from({ length: 22 }, (_, i) => { const d = new Date(now - (21 - i) * 7 * 864e5); return `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}, ${(a + (b - a) * i / 21 + Math.sin(i * .9) * (b < a ? 1 : .035)).toFixed(dp)}`; }).join('; ');
-  const DASH = { player: { name: ME, venue: 'Breakpoint', rating: 3.47, ratingHistory: pts(3.08, 3.47, 2), rankingHistory: pts(16, 5, 0) }, matches: M };
+  const DASH = OWN || { player: { name: ME, venue: 'Breakpoint', rating: 3.47, ratingHistory: pts(3.08, 3.47, 2), rankingHistory: pts(16, 5, 0) }, matches: M };
 
   const others = {};
   function view(n) {
@@ -54,7 +56,7 @@
 
   // ── games players added, and open games ──
   const S = (seat, name, o = {}) => ({ seat, name, rating: RATE[name] ?? null, has_phone: true, member: true, answer: null, answered_at: null, ...o });
-  const game = (code, o, names, you) => ({ code, status: 'open', rounds: null, time: null, place: null, rmin: null, rmax: null, you, my_rating: 3.47, added_by: names[0], seats: names.map((n, i) => S(i + 1, n)), ...o });
+  const game = (code, o, names, you) => ({ code, status: 'open', rounds: null, time: null, place: null, rmin: null, rmax: null, you, my_rating: OWN ? OWN.player.rating : 3.47, added_by: names[0], seats: names.map((n, i) => S(i + 1, n)), ...o });
   let G; try { G = JSON.parse(SS.getItem('dpcDemoG')); } catch (e) {}
   if (!G) { G = [
     game('s1', { status: 'pending', date: day(0), rounds: [{ a: [1, 2], b: [3, 4], sets: [[4, 6], [7, 5], [8, 10]] }], scored_at: iso(1), scored_by_seat: 1 }, ['Veer Chadha', 'Mira Dutta', ME, 'Tara Bhasin'], 3),
@@ -77,7 +79,7 @@
   const RPC = {
     account_delete: () => null,
     dashboard_for: () => DASH, pg_mine: () => G.filter(g => g.you), pg_open: () => G.filter(g => g.listed && !g.you && g.seats.length < 4).sort((a, b) => a.date.localeCompare(b.date)),
-    player_view: a => view(a.n), pg_view: (a, g) => g, pg_search: a => Object.keys(RATE).filter(n => n !== ME && n.toLowerCase().includes(a.q.toLowerCase())).slice(0, 8).map(n => ({ name: n, rating: RATE[n] })),
+    player_view: a => view(a.n), pg_view: (a, g) => g, pg_search: async a => { const R = OWN ? await people() : RATE; return Object.keys(R).filter(n => n !== ME && n.toLowerCase().includes(a.q.toLowerCase())).slice(0, 8).map(n => ({ name: n, rating: R[n] })); },
     pg_create: ({ g }) => { const c = 'n' + Date.now().toString(36); G.unshift({ ...game(c, {}, [ME], 1), date: g.date, time: g.time || null, place: g.place || null, rmin: g.rmin ?? null, rmax: g.rmax ?? null, rounds: g.rounds || null, status: g.rounds ? 'pending' : 'open', scored_at: g.rounds ? iso(0) : null, scored_by_seat: g.rounds ? 1 : null, seats: [S(1, ME), ...g.seats.map(s => S(s.seat, s.name, { member: s.member, has_phone: s.member || !!s.phone }))] }); return c; },
     pg_list: (a, g) => { g.listed = 1; return null; }, pg_join: (a, g) => { g.seats.push(S(a.seat_no, ME)); g.you = a.seat_no; g.kept = true; return g; },
     pg_score: (a, g) => Object.assign(g, { rounds: a.rounds, status: 'pending', scored_at: iso(0), scored_by_seat: g.you }),
@@ -89,6 +91,9 @@
     X = X || [...[['RK Puram', 1, '8:30 PM', 3], ['South Ex', 2, '7 AM', 2], ['South Ex', 4, '6 PM', 2], ['RK Puram', 5, '9 PM', 1]].map(([p, d, time, n], i) => ({ ...game('smp' + i, { date: day(d), time, place: p }, pals.slice(i * 3, i * 3 + n), null), sample: true, my_rating: null })),
       ...G.filter(g => ['s1', 's2', 's5', 's6', 's3'].includes(g.code)).map(g => ({ ...g, code: 'smp-' + g.code, sample: true, my_rating: null }))]; }
   const real = window.fetch;
+  // real names for the player search in their own view, from the public leaderboard
+  let PPL; const SBU = 'https://zruqzybdpniofxbcwuat.supabase.co', SBK = 'sb_publishable_O5kl7By_s23gMXNULck-yw_cksU-9Oy';
+  const people = () => PPL ||= real(SBU + '/rest/v1/leaderboard_cache?source=in.(breakPoint,firstServe)&select=payload', { headers: { apikey: SBK, Authorization: 'Bearer ' + SBK } }).then(r => r.json()).then(l => Object.fromEntries(l.flatMap(x => x.payload.breakPointOverall || x.payload.rankings || []).map(r => [r.Name, +r.Rating || null]))).catch(() => { PPL = null; return {}; });
   window.fetch = async (u, o) => {
     const url = String(u?.url || u);
     // Coaching: real coaches, sample times. Requests never leave the test site.
@@ -117,18 +122,29 @@
     if (new URL(url, location).origin === location.origin || /^(data|blob):/.test(url)) return real(u, o);
     await new Promise(r => setTimeout(r, 250));
     const f = (url.match(/rpc\/(\w+)/) || [])[1];
-    if (RPC[f]) { const a = JSON.parse(o.body), g = G.find(x => x.code === a.c); if (a.c && !g) return no("This game link doesn't work any more."); const r = RPC[f](a, g); SS.setItem('dpcDemoG', JSON.stringify(G)); return J(r); }
-    if (url.includes('leaderboard_cache')) return J(B);
+    if (RPC[f]) { const a = JSON.parse(o.body), g = G.find(x => x.code === a.c); if (a.c && !g) return no("This game link doesn't work any more."); const r = await RPC[f](a, g); SS.setItem('dpcDemoG', JSON.stringify(G)); return J(r); }
+    if (url.includes('leaderboard_cache')) return OWN ? real(u, o) : J(B);
     if (url.includes('games_cache')) return J([{ source: 'events', payload: EV.map(x => x.e) }, { source: 'rsvps', payload: EV.flatMap(x => x.r) }]);
     return no('Sample data: nothing is sent.');
   };
   if (!demo) return;
+  if (SS.getItem('dpcDemoAsk') && !OWN) addEventListener('DOMContentLoaded', () => {
+    document.body.insertAdjacentHTML('beforeend', `<form class="ask"><style>.ask{position:fixed;inset:0;z-index:99;background:#0b0b0d;color:#fff;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:28px max(28px,calc(50vw - 180px));font:500 16px/1.4 system-ui,-apple-system,sans-serif}.ask h1{font:700 30px/1.15 system-ui,-apple-system,sans-serif;margin:0 0 6px}.ask input,.ask button{width:100%;box-sizing:border-box;min-height:54px;border:0;border-radius:16px;padding:0 18px;font:600 18px system-ui,-apple-system,sans-serif}.ask input{background:#1d1d21;color:#fff}.ask button{background:#3b66f0;color:#fff;text-align:center}.ask p{margin:0;min-height:22px;color:#ffb4a2}</style>
+      <h1>DPC app preview</h1><label for="askp">Your phone number</label><input id="askp" type="tel" inputmode="tel" autocomplete="tel" placeholder="98xxxxxxxx"><button>Open</button><p role="alert"></p></form>`);
+    const f = document.querySelector('.ask'), [i, b, m] = [f.querySelector('input'), f.querySelector('button'), f.querySelector('p')];
+    f.onsubmit = async e => { e.preventDefault(); const phone = i.value.replace(/\D/g, '').slice(-10); if (phone.length < 10) return m.textContent = 'Enter your 10-digit number.';
+      b.disabled = true; b.textContent = 'Opening'; m.textContent = '';
+      try { const a = await (await real('https://script.google.com/macros/s/AKfycbxBKSqH8hrrf_8K55R1jOZm8g7tY4phD0pL_dSLgV3_0eSaI05kMGGAur5EhWDLCSyN/exec', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ action: 'wrapped', phone }) })).json();
+        if (a.player) { a.matches.forEach(x => delete x.phone); SS.removeItem('dpcDemoG'); SS.removeItem('dpcBoards'); SS.setItem('dpcDemoMe', JSON.stringify({ player: a.player, matches: a.matches })); return location.reload(); }
+        m.textContent = a.success ? 'No DPC games on this number yet.' : a.message; } catch (x) { m.textContent = 'That didn\u2019t load. Try again.'; }
+      b.disabled = false; b.textContent = 'Open'; };
+  });
   navigator.sendBeacon = () => true;
 
   // ── what would leave the sample: say so instead ──
   addEventListener('click', e => { if (on() && e.target.closest?.('#gWa,#gQr,#gCopy,a[href*="wa.me"]')) { e.preventDefault(); e.stopPropagation(); alert('This is sample data, so there is nothing real to open or send here.'); } }, true);
   if (/\/(wrapped|play|coaching)\//.test(location.pathname)) return;
   addEventListener('DOMContentLoaded', () => { document.head.insertAdjacentHTML('beforeend', '<style>.demo{position:absolute;top:calc(20px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:4;min-height:44px;padding:0 15px;border:0;border-radius:22px;background:rgba(20,20,22,.72);color:#fff;font:600 13px system-ui,-apple-system,sans-serif;white-space:nowrap;box-shadow:inset 0 0 0 .5px #ffffff40;transition:opacity .2s}body:has(.hd,.ttl.on,.note.on,.dim.on) .demo{opacity:0;pointer-events:none}@media(max-width:345px){.demo{font-size:12px;padding:0 11px}}</style>');
-    const b = document.createElement('button'); b.className = 'demo'; b.textContent = 'Sample. Log in'; b.onclick = () => { leave(); location.href = '../app/?real#login'; }; document.body.append(b);
+    const b = document.createElement('button'); b.className = 'demo'; b.textContent = OWN ? 'Preview. Log in' : 'Sample. Log in'; b.onclick = () => { leave(); location.href = '../app/?real#login'; }; document.body.append(b);
     document.addEventListener('scroll', e => { if (e.target.id === 'view') b.style.visibility = e.target.scrollTop > 20 ? 'hidden' : ''; }, true); });
 })();
